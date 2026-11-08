@@ -139,3 +139,22 @@ if (navLinks.length && 'IntersectionObserver' in window) {
     }
   });
 }
+
+// "Град" в пътя води към класацията в града за класа, който гледате: #grade-N от линка, по който
+// сте дошли (класациите, баловете, "Близки по успех"), или от навигацията по класове. Без котва -
+// класът по подразбиране от генератора; друга котва (#main) не го сменя.
+const cityCrumb = document.querySelector('.breadcrumbs a[data-grades]');
+if (cityCrumb) {
+  const grades = cityCrumb.dataset.grades.split(' ');
+  const defaultHref = cityCrumb.getAttribute('href');
+  const followHash = () => {
+    const m = /^#grade-(\d+)$/.exec(location.hash);
+    if (m && grades.includes(m[1])) {
+      cityCrumb.setAttribute('href', '../../' + m[1] + '/' + cityCrumb.dataset.city + '/');
+    } else if (!location.hash) {
+      cityCrumb.setAttribute('href', defaultHref);
+    }
+  };
+  followHash();
+  window.addEventListener('hashchange', followHash);
+}

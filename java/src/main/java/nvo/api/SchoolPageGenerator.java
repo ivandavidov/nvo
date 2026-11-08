@@ -226,7 +226,12 @@ public class SchoolPageGenerator {
         JsonArray years = doc.getAsJsonArray("yearsRange");
         JsonObject grades = doc.getAsJsonObject("grades");
         String canonical = SITE_BASE_URL + "school/" + code + "/";
-        String primaryGrade = firstGrade(grades);
+        List<String> displayed = GeneratorUtils.displayedGrades(doc);
+        String primaryGrade = displayed.isEmpty() ? firstGrade(grades) : displayed.get(0);
+        // "Град" в пътя води към класацията в града за един клас: по подразбиране crumbGrade,
+        // а js/pages/school.js го сменя по #grade-N (класациите и "Близки по успех" го добавят към линка).
+        List<String> cityGrades = cityGrades(citySlug, displayed);
+        String crumbGrade = crumbGrade(grades, citySlug, cityGrades);
 
         SiteLayout.Page page = new SiteLayout.Page("../../").favicon("favicon-" + primaryGrade + ".png");
         Map<String, Object> ctx = page.context();
@@ -269,14 +274,15 @@ public class SchoolPageGenerator {
             ctx.put("closedLabel", closed[0]);
             ctx.put("closedNote", closed[1]);
         }
-        ctx.put("crumbsLd", crumbsLd(fullName, canonical, cityName, citySlug, primaryGrade));
+        ctx.put("crumbsLd", crumbsLd(fullName, canonical, cityName, citySlug, crumbGrade));
         ctx.put("code", code);
         ctx.put("fullName", fullName);
         ctx.put("typeLabel", type.label());
         ctx.put("typeKey", type.key());
         ctx.put("cityName", cityName);
         ctx.put("citySlug", citySlug);
-        ctx.put("primaryGrade", primaryGrade);
+        ctx.put("crumbGrade", crumbGrade);
+        ctx.put("crumbGrades", cityGrades.isEmpty() ? null : String.join(" ", cityGrades));
         ctx.put("website", website);
         // Баловете за прием след 7 клас в училището (страницата на града с избраното училище).
         String baloveCity = baloveCityByCode.get(code);
@@ -298,7 +304,6 @@ public class SchoolPageGenerator {
 
         List<Map<String, Object>> gradeNav = new ArrayList<>();
         List<Map<String, Object>> sections = new ArrayList<>();
-        List<String> displayed = GeneratorUtils.displayedGrades(doc);
         for (String grade : GRADE_KEYS) {
             if (!displayed.contains(grade)) {
                 continue; // няма резултат в показваните години
@@ -504,16 +509,16 @@ public class SchoolPageGenerator {
     }
 
     /** BreadcrumbList mirrors the on-page breadcrumb (Начало › City › School) for SEO. */
-    private static String crumbsLd(String fullName, String canonical, String cityName, String citySlug, String primaryGrade) {
+    private static String crumbsLd(String fullName, String canonical, String cityName, String citySlug, String crumbGrade) {
         StringBuilder crumbs = new StringBuilder();
         crumbs.append("{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[");
         int pos = 1;
         crumbs.append("{\"@type\":\"ListItem\",\"position\":").append(pos++)
                 .append(",\"name\":\"Начало\",\"item\":").append(jsonString(SITE_BASE_URL)).append("}");
-        if (cityName != null && citySlug != null) {
+        if (cityName != null && citySlug != null && crumbGrade != null) {
             crumbs.append(",{\"@type\":\"ListItem\",\"position\":").append(pos++)
                     .append(",\"name\":").append(jsonString(cityName))
-                    .append(",\"item\":").append(jsonString(SITE_BASE_URL + primaryGrade + "/" + citySlug + "/")).append("}");
+                    .append(",\"item\":").append(jsonString(SITE_BASE_URL + crumbGrade + "/" + citySlug + "/")).append("}");
         }
         crumbs.append(",{\"@type\":\"ListItem\",\"position\":").append(pos)
                 .append(",\"name\":").append(jsonString(fullName))
@@ -598,6 +603,52 @@ public class SchoolPageGenerator {
             result.add(new String[]{code, name});
         }
         return result;
+    }
+
+    /** Показаните класове (със секция на страницата), за които градът има страница с класация. */
+    private static List<String> cityGrades(String citySlug, List<String> displayed) {
+        List<String> out = new ArrayList<>();
+        if (citySlug != null) {
+            for (String grade : displayed) {
+                if (Files.exists(Path.of(DOCS_BASE, grade, citySlug, "index.html"))) {
+                    out.add(grade);
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Класът на линка "град" в пътя по подразбиране: първият показан клас, в чиято класация в града
+     * (последната година на класа) е училището; после първият показан клас със страница на града;
+     * накрая (профил без показвани години) първият клас в данните с такава страница. null - без линк.
+     */
+    private static String crumbGrade(JsonObject grades, String citySlug, List<String> cityGrades) {
+        if (citySlug == null) {
+            return null;
+        }
+        for (String grade : cityGrades) {
+            if (inLatestRanking(grades.getAsJsonObject(grade))) {
+                return grade;
+            }
+        }
+        if (!cityGrades.isEmpty()) {
+            return cityGrades.get(0);
+        }
+        for (String grade : GRADE_KEYS) {
+            if (grades.has(grade) && Files.exists(Path.of(DOCS_BASE, grade, citySlug, "index.html"))) {
+                return grade;
+            }
+        }
+        return null;
+    }
+
+    /** Училището има резултат в последната година на класа - тогава е в класацията на града. */
+    private static boolean inLatestRanking(JsonObject g) {
+        Integer latest = intOrNull(g, "latestYear");
+        JsonArray years = g.getAsJsonArray("yearsRange");
+        return latest != null && years != null && !years.isEmpty()
+                && latest == years.get(years.size() - 1).getAsInt();
     }
 
     private static String firstGrade(JsonObject grades) {

@@ -105,7 +105,7 @@
           </thead>
           <tbody>
 {{#rows}}
-            <tr data-school-type="{{typeKey}}"><td class="num muted">{{rank}}</td><td><a href="../../school/{{code}}/">{{name}}</a></td>{{#showCity}}<td>{{city}}</td>{{/showCity}}<td class="center nowrap" data-sort="{{typeSort}}"><span class="type-no"><span class="type-badge type-badge--{{typeKey}}" title="{{typeLabel}}"><span aria-hidden="true">{{typeLetter}}</span><span class="sr-only">{{typeLower}}</span></span><span class="type-no__n">{{typeNo}}</span></span></td><td class="num">{{bel}}</td><td class="num">{{mat}}</td><td class="num"><strong>{{total}}</strong></td></tr>
+            <tr data-school-type="{{typeKey}}"><td class="num muted">{{rank}}</td><td><a href="../../school/{{code}}/#grade-{{grade}}">{{name}}</a></td>{{#showCity}}<td>{{city}}</td>{{/showCity}}<td class="center nowrap" data-sort="{{typeSort}}"><span class="type-no"><span class="type-badge type-badge--{{typeKey}}" title="{{typeLabel}}"><span aria-hidden="true">{{typeLetter}}</span><span class="sr-only">{{typeLower}}</span></span><span class="type-no__n">{{typeNo}}</span></span></td><td class="num">{{bel}}</td><td class="num">{{mat}}</td><td class="num"><strong>{{total}}</strong></td></tr>
 {{/rows}}
           </tbody>
         </table>

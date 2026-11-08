@@ -712,7 +712,7 @@ function rankingHtml() {
     let cells = '<td class="center col-pos muted">' + (isInactive ? '-' : pos) + '</td>'
       + '<td class="col-name"><div class="school-cell">'
       + '<button type="button" class="add-toggle ci" data-add="' + r.i + '" aria-pressed="false" aria-label="Покажете ' + esc(o.n) + ' в графиката"></button>'
-      + (o.c ? '<a href="../school/' + esc(o.c) + '/" title="' + esc('Профил на ' + o.n) + '">' + esc(o.l) + '</a>' : '<span title="' + esc(o.n) + '">' + esc(o.l) + '</span>')
+      + (o.c ? '<a href="../school/' + esc(o.c) + '/#grade-' + grade + '" title="' + esc('Профил на ' + o.n) + '">' + esc(o.l) + '</a>' : '<span title="' + esc(o.n) + '">' + esc(o.l) + '</span>')
       + (o.w ? '<a class="web-link ci" href="' + esc(o.w) + '" target="_blank" rel="noopener noreferrer" title="' + esc('Уебсайт на ' + o.n) + '" aria-label="Уебсайт"></a>' : '')
       + '</div></td>'
       + '<td class="center col-rank">' + (rank === null || rank === undefined ? '<span class="muted">-</span>'

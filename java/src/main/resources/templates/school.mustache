@@ -33,9 +33,9 @@
     <nav class="breadcrumbs" aria-label="Път">
       <ol>
         <li><a href="../../">Начало</a></li>
-{{#citySlug}}
-        <li><a href="../../{{primaryGrade}}/{{citySlug}}/">{{cityName}}</a></li>
-{{/citySlug}}
+{{#crumbGrade}}
+        <li><a href="../../{{crumbGrade}}/{{citySlug}}/" data-city="{{citySlug}}"{{#crumbGrades}} data-grades="{{crumbGrades}}"{{/crumbGrades}}>{{cityName}}</a></li>
+{{/crumbGrade}}
         <li><span aria-current="page">{{fullName}}</span></li>
       </ol>
     </nav>
@@ -141,7 +141,7 @@
           <span class="school-related__label">Близки по успех{{#cityName}} в {{cityName}}{{/cityName}}</span>
           <div class="cluster">
 {{#neighbors}}
-            <a class="chip" href="../{{neighborCode}}/">{{neighborName}}</a>
+            <a class="chip" href="../{{neighborCode}}/#grade-{{grade}}">{{neighborName}}</a>
 {{/neighbors}}
           </div>
         </div>
