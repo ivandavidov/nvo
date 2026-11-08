@@ -2,6 +2,7 @@
 // data/grade-{g}.json; изчисленията са в compute.js (същите ползва и конзолата).
 import { labelChart, token, markNoExamYears } from '../js/ui/chart-theme.js';
 import { SCHOOL_TYPES } from '../js/core/school-types.js';
+import { esc } from '../js/ui/dom.js';
 import {
   TABLE_ROWS, TREND_YEARS, ALL_CITIES_VALUE, prepareGradeData, avg, filterDataByCity, percentile,
   computeParticipation, computeNationalAverage, computeYearOverYear, computePercentileFan,
@@ -418,14 +419,14 @@ function renderBelMatGap(data) {
 
   let h1 = '<thead><tr><th>#</th><th>Училище</th><th>' + bLabel + '</th><th>' + mLabel + '</th><th>Δ</th></tr></thead><tbody>';
   belLeads.forEach((r, i) => {
-    h1 += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    h1 += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + f2(r.b) + '</td><td>' + f2(r.m) + '</td><td class="pos">+' + r.gap.toFixed(2) + '</td></tr>';
   });
   document.getElementById('tbl-bel-leads').innerHTML = h1 + '</tbody>';
 
   let h2 = '<thead><tr><th>#</th><th>Училище</th><th>' + mLabel + '</th><th>' + bLabel + '</th><th>Δ</th></tr></thead><tbody>';
   matLeads.forEach((r, i) => {
-    h2 += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    h2 += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + f2(r.m) + '</td><td>' + f2(r.b) + '</td><td class="pos">+' + (-r.gap).toFixed(2) + '</td></tr>';
   });
   document.getElementById('tbl-mat-leads').innerHTML = h2 + '</tbody>';
@@ -643,7 +644,7 @@ function topTable(rows, data) {
   const mLabel = data.chartMTitle.split(' - ').pop();
   let html = '<thead><tr><th>#</th><th>Училище</th><th>' + bLabel + '</th><th>' + mLabel + '</th><th>Средна</th></tr></thead><tbody>';
   rows.forEach((r, i) => {
-    html += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    html += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + f2(r.b) + '</td><td>' + f2(r.m) + '</td><td>' + f2(r.avg) + '</td></tr>';
   });
   document.getElementById('tbl-top').innerHTML = html + '</tbody>';
@@ -654,7 +655,7 @@ function largeSchoolsTable(rows, data) {
   const mLabel = data.chartMTitle.split(' - ').pop();
   let html = '<thead><tr><th>#</th><th>Училище</th><th>' + bLabel + '</th><th>' + mLabel + '</th><th>Средна</th><th>Ученици</th></tr></thead><tbody>';
   rows.forEach((r, i) => {
-    html += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    html += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + f2(r.b) + '</td><td>' + f2(r.m) + '</td><td>' + f2(r.avg) + '</td><td>' + r.size + '</td></tr>';
   });
   document.getElementById('tbl-large-schools').innerHTML = html + '</tbody>';
@@ -665,7 +666,7 @@ function trendTable(id, rows) {
   rows.forEach((r, i) => {
     const sign = r.change > 0 ? '+' : '';
     const cls  = r.change > 0 ? 'pos' : r.change < 0 ? 'neg' : '';
-    html += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    html += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + f2(r.first) + '</td><td>' + f2(r.last) +
       '</td><td class="' + cls + '">' + sign + f2(r.change) + '</td></tr>';
   });
@@ -675,7 +676,7 @@ function trendTable(id, rows) {
 function consistentTable(rows) {
   let html = '<thead><tr><th>#</th><th>Училище</th><th>Начало</th><th>Край</th><th>Δ</th><th>Год.</th></tr></thead><tbody>';
   rows.forEach((r, i) => {
-    html += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    html += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + f2(r.first) + '</td><td>' + f2(r.last) +
       '</td><td class="pos">+' + f2(r.change) + '</td><td>' + r.count + '</td></tr>';
   });
@@ -685,7 +686,7 @@ function consistentTable(rows) {
 function stableTable(rows) {
   let html = '<thead><tr><th>#</th><th>Училище</th><th>Средна</th><th>σ</th></tr></thead><tbody>';
   rows.forEach((r, i) => {
-    html += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    html += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + f2(r.avg) + '</td><td>' + f2(r.std) + '</td></tr>';
   });
   document.getElementById('tbl-stable').innerHTML = html + '</tbody>';
@@ -698,7 +699,7 @@ function deltaBenchmarkTables(data) {
     const dCity = r.deltaCity == null ? '-' : (r.deltaCity > 0 ? '+' : '') + r.deltaCity.toFixed(2);
     const dNat = (r.deltaNational > 0 ? '+' : '') + r.deltaNational.toFixed(2);
     const cls = r.deltaNational >= 0 ? 'pos' : 'neg';
-    h1 += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    h1 += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + r.schoolAvg.toFixed(2) + '</td><td class="' + cls + '">' + dNat +
       '</td><td>' + dCity + '</td></tr>';
   });
@@ -709,7 +710,7 @@ function deltaBenchmarkTables(data) {
     const dCity = r.deltaCity == null ? '-' : (r.deltaCity > 0 ? '+' : '') + r.deltaCity.toFixed(2);
     const dNat = (r.deltaNational > 0 ? '+' : '') + r.deltaNational.toFixed(2);
     const cls = r.deltaNational >= 0 ? 'pos' : 'neg';
-    h2 += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    h2 += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + r.schoolAvg.toFixed(2) + '</td><td class="' + cls + '">' + dNat +
       '</td><td>' + dCity + '</td></tr>';
   });
@@ -755,14 +756,14 @@ function persistentDecilesTables(data) {
   const { top, bottom } = computePersistentDeciles(data);
   let h1 = '<thead><tr><th>#</th><th>Училище</th><th>Топ 10%</th><th>Години</th><th>%</th></tr></thead><tbody>';
   top.forEach((r, i) => {
-    h1 += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    h1 += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + r.count + '</td><td>' + r.seen + '</td><td>' + r.ratio.toFixed(1) + '%</td></tr>';
   });
   document.getElementById('tbl-persistent-top').innerHTML = h1 + '</tbody>';
 
   let h2 = '<thead><tr><th>#</th><th>Училище</th><th>Дъно 10%</th><th>Години</th><th>%</th></tr></thead><tbody>';
   bottom.forEach((r, i) => {
-    h2 += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    h2 += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td>' + r.count + '</td><td>' + r.seen + '</td><td>' + r.ratio.toFixed(1) + '%</td></tr>';
   });
   document.getElementById('tbl-persistent-bottom').innerHTML = h2 + '</tbody>';
@@ -778,7 +779,7 @@ function compositeScoreTable(data) {
   let html = '<thead><tr><th>#</th><th>Училище</th><th>Индекс</th><th>Ниво</th><th>Стабилност (σ)</th><th>Тренд</th></tr></thead><tbody>';
   rows.forEach((r, i) => {
     const tr = (r.trend > 0 ? '+' : '') + r.trend.toFixed(2);
-    html += '<tr><td>' + (i + 1) + '</td><td>' + r.name +
+    html += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) +
       '</td><td><strong>' + r.score.toFixed(2) + '</strong></td><td>' + r.level.toFixed(2) +
       '</td><td>' + r.stability.toFixed(2) + '</td><td>' + tr + '</td></tr>';
   });

@@ -110,15 +110,18 @@ function readUrl() {
   const gender = params.get('gender');
   state.gender = gender === 'true' || gender === '1';
   el.gender.checked = state.gender;
-  if (!school || !schools[school]) {
+  // Само собствени ключове: "?school=constructor" / "&profile=__proto__" иначе минават проверката и чупят init().
+  const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  if (!school || !own(schools, school)) {
     writeUrl();
     return;
   }
+  const p = schools[school].p;
   // По-старите връзки може да са с водещи нули в кода на паралелката ("03909" → "3909").
-  if (profile && !schools[school].p[profile]) {
+  if (profile && !own(p, profile)) {
     profile = profile.replace(/^0+(?=.)/, '');
   }
-  selectSchool(school, profile && schools[school].p[profile] ? profile : '', false);
+  selectSchool(school, profile && own(p, profile) ? profile : '', false);
   writeUrl();
 }
 

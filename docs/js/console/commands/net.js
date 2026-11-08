@@ -31,7 +31,12 @@ export function resolveUrl(arg) {
   if (!s.startsWith('/') && !s.startsWith('.') && /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$/i.test(first) && !FILE_LIKE.test(first)) {
     return new URL('https://' + s);
   }
-  return new URL(s.replace(/^\/+/, ''), SITE_ROOT);
+  const u = new URL(s.replace(/^\/+/, ''), SITE_ROOT);
+  // "javascript:…", "data:…", "mailto:…" нямат "//" и стигат дотук - пускаме само http(s).
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') {
+    throw new NetError('протоколът "' + u.protocol.slice(0, -1) + '" не се поддържа (само https)', 1);
+  }
+  return u;
 }
 
 function linkedSignal(parent, ms) {
