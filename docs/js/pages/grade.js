@@ -6,7 +6,7 @@ import {
   chartSeries, findCityForSchool, cityAverageName
 } from '../core/model.js';
 import { HISTORY_YEARS, noExamSource } from '../core/config.js';
-import { initialChart, linkedSchools, writeSelection, shareUrl, readYearParam, readCityHash } from '../core/url-state.js';
+import { initialChart, writeSelection, shareUrl, readYearParam, readCityHash } from '../core/url-state.js';
 import { readRememberedCity, rememberCity } from '../core/city-memory.js';
 import { schoolType, joinTypes, typeBadgeHtml } from '../core/school-types.js';
 import { icon } from '../ui/icons.js';
@@ -1148,8 +1148,8 @@ async function init() {
   // последно избраният град (общ за 4/7/10/12) → градът на първото училище в
   // графиката (бисквитката, както преди запомнянето) → първият град (София).
   // Град без училища за този клас/година не е в state.cities и се прескача.
-  // Градът от линка се пази в адреса (#град) и се запомня: ?school= изчезва от
-  // адреса след зареждането и иначе презареждането би показало друг град.
+  // Градът от линка се пази в адреса (#град) и се запомня: след зареждането адресът
+  // вече е на страницата и иначе презареждането би показало друг град.
   const cityOfFirst = () => {
     if (!state.selection.length) {
       // Само средни на градове в графиката - първият от тях.
@@ -1159,7 +1159,7 @@ async function init() {
     return found ? state.cities.find((c) => c.name === found.cityName) || null : null;
   };
   const hashCity = cityBySlug(readCityHash());
-  const linkedCity = linkedSchools(model) ? cityOfFirst() : null;
+  const linkedCity = initial.linked ? cityOfFirst() : null;
   const city = hashCity
     || linkedCity
     || cityBySlug(readRememberedCity())
