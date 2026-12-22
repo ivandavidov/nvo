@@ -28,6 +28,32 @@ export const GRADE_POINTS = [
   { grade: 3, points: 15, name: 'среден' }
 ];
 
+/**
+ * Полът до "Моят бал": min и max - местата на минимума и максимума за пола в
+ * [мин_общо, мин_м, мин_ж, макс_общо, макс_м, макс_ж] от ruo-{град}.js.
+ */
+export const GENDERS = {
+  m: { min: 1, max: 4, last: 'последното прието момче', many: 'момчета' },
+  f: { min: 2, max: 5, last: 'последното прието момиче', many: 'момичета' }
+};
+
+/**
+ * Баловете на паралелка през една година, както се показват при избрания пол (gender - ключ от
+ * GENDERS; празно - без значение). Едно правило за цялата страница: ако първото класиране с данни
+ * има минимум за пола, всички класирания са по минимума за пола (null - няма приет от този пол);
+ * иначе цялата година е по общия минимум и common е true - страницата я отбелязва с "общ".
+ *  - k: четирите класирания - [мин, макс] или null.
+ */
+export function yearView(yearData, gender) {
+  const ks = [0, 1, 2, 3].map((ki) => (yearData ? yearData[ki] : null));
+  const g = GENDERS[gender];
+  const first = ks.find((k) => k && k.some((v) => v > 0));
+  const byGender = !!g && !!first && first[g.min] > 0;
+  const min = byGender ? g.min : 0;
+  const max = byGender ? g.max : 3;
+  return { common: !!g && !!first && !byGender, k: ks.map((k) => (k && k[min] > 0 ? [k[min], k[max]] : null)) };
+}
+
 /** "412,5" и "412.5" → 412.5; празно → null; извън min-max или не число → NaN. */
 export function parseScore(text, max, min = 0) {
   const s = String(text || '').trim().replace(/\s+/g, '').replace(',', '.');
@@ -53,17 +79,14 @@ export function balFromParts({ bel, mat, formula, grade1, grade2 }) {
 }
 
 /**
- * Докъде стига балът за една паралелка през една година. `d` е масивът по години от
- * ruo-{град}.js (всяка година има 4 класирания, всяко [мин, …] или null), yi - годината.
+ * Докъде стига балът за една паралелка през една година. `view` е от yearView - затова минимумите
+ * са тези за избрания пол, когато има данни за него.
  *  - mins: минималният бал на всяко класиране (null - няма такъв в данните);
  *  - klass: първото класиране, чийто минимум е до бала (0 = 1-во), или -1 - не стига за никое;
  *  - lowest: класирането с най-нисък минимум, или -1 - няма данни за годината.
  */
-export function reach(d, bal, yi) {
-  const mins = [0, 1, 2, 3].map((ki) => {
-    const k = d[yi] ? d[yi][ki] : null;
-    return k && k[0] > 0 ? k[0] : null;
-  });
+export function reach(view, bal) {
+  const mins = view.k.map((k) => (k ? k[0] : null));
   const klass = mins.findIndex((m) => m !== null && bal >= m);
   let lowest = -1;
   mins.forEach((m, ki) => {

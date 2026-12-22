@@ -49,9 +49,9 @@ public class RuoPage {
         String cityName = city.fullName();
         String hrefName = city.hrefName();
         // Годините с данни - от API документа, който RuoDecomplexor пише преди тази стъпка.
-        com.google.gson.JsonArray years = com.google.gson.JsonParser.parseString(Files.readString(
-                Path.of(ProjectConfig.DOCS_API_V1_DIR, "balove", hrefName + ".json")))
-                .getAsJsonObject().getAsJsonArray("years");
+        com.google.gson.JsonObject api = com.google.gson.JsonParser.parseString(Files.readString(
+                Path.of(ProjectConfig.DOCS_API_V1_DIR, "balove", hrefName + ".json"))).getAsJsonObject();
+        com.google.gson.JsonArray years = api.getAsJsonArray("years");
         int firstYear = years.get(0).getAsInt();
         int latestYear = years.get(years.size() - 1).getAsInt();
         String yearsLabel = firstYear == latestYear ? "" + latestYear : firstYear + "-" + latestYear;
@@ -72,6 +72,8 @@ public class RuoPage {
         ctx.put("cityName", cityName);
         ctx.put("citySlug", hrefName);
         ctx.put("latestYear", latestYear);
+        // Изборът "Пол" до "Моят бал" - само когато за последната година има данни по пол.
+        ctx.put("hasGender", api.getAsJsonObject("coverage").getAsJsonObject("" + latestYear).get("gender").getAsBoolean());
         // Експортът - меню "Изтеглете ▾" вдясно (CSV и PDF се правят от api/v1/balove/{град}.json).
         ctx.put("exportMenu", nvo.site.ExportMenu.html("Данни за " + cityName, java.util.List.of(
                 nvo.site.ExportMenu.Item.action("csv", "Таблица за Excel · всички години", "balove-csv"),

@@ -9,7 +9,7 @@ import { searchKey, expandAbbreviations } from '../ui/search-text.js';
 import { createCombobox } from '../ui/combobox.js';
 import { whenHighcharts, lineOptions, createChart, token, onThemeChange } from '../ui/chart-theme.js';
 import { rememberCity } from '../core/city-memory.js';
-import { MIN_BAL, MAX_BAL, MAX_NVO, FORMULAS, GRADE_POINTS, parseScore, balFromParts, reach, readSavedBal, saveBal } from '../core/bal.js';
+import { MIN_BAL, MAX_BAL, MAX_NVO, FORMULAS, GRADE_POINTS, GENDERS, parseScore, balFromParts, yearView, reach, readSavedBal, saveBal } from '../core/bal.js';
 
 const YEARS_TO_SHOW = 4;
 const OVERVIEW_YEARS_TO_SHOW = 3;
@@ -36,6 +36,7 @@ const state = {
   sortDir: -1,
   filter: '',
   bal: null,          // "Моят бал" (число) или null
+  balGender: '',      // "Пол" до "Моят бал": '' (без значение), 'm' или 'f' - по него са всички балове на страницата
   reachOnly: false    // само паралелките в обсега на бала
 };
 let overviewRows = [];
@@ -50,6 +51,7 @@ const el = {
   section: document.getElementById('detail-section'),
   name: document.getElementById('detail-school-name'),
   profileLink: document.getElementById('detail-profile'),
+  genderNote: document.getElementById('detail-gender-note'),   // само за градове с данни по пол
   table: document.getElementById('detail-table'),
   thead: document.getElementById('overview-thead'),
   tbody: document.getElementById('overview-tbody'),
@@ -57,6 +59,7 @@ const el = {
   balInput: document.getElementById('bal-input'),
   balClear: document.getElementById('bal-clear'),
   balOnly: document.getElementById('bal-only'),
+  balGender: document.getElementById('bal-gender'),         // само за градове с данни по пол за последната година
   balHint: document.getElementById('bal-hint'),
   calcToggle: document.getElementById('bal-calc-toggle'),
   calc: document.getElementById('bal-calc'),
@@ -204,8 +207,28 @@ function showDetail() {
   el.profileLink.hidden = !schools[state.school].s;
   el.profileLink.href = '../../../school/' + encodeURIComponent(state.school) + '/#grade-7';
   const d = currentData();
+  renderGenderNote(d);
   renderDetailTable(d);
   renderCharts(d, state.profile ? schools[state.school].p[state.profile].n : 'Всички паралелки');
+}
+
+/** Отбелязва балове, които са по общия минимум, защото за избрания пол няма данни. */
+function commonTag() {
+  return '<span class="common-tag" title="Няма данни за ' + GENDERS[state.balGender].many + ' - показан е общият бал">общ</span>';
+}
+
+/** Под името на училището: че баловете са за избрания пол (изборът е в долната секция). */
+function renderGenderNote(d) {
+  if (!el.genderNote) {
+    return;
+  }
+  const g = GENDERS[state.balGender];
+  el.genderNote.hidden = !g;
+  if (g) {
+    // С "Разбивка по пол" таблицата показва и двата пола - по избора остават само графиките.
+    el.genderNote.textContent = (state.gender ? 'Графиките са за ' : 'Баловете са за ') + g.many + ' - по избора "Пол" до "Моят бал".'
+      + (d.some((y) => yearView(y, state.balGender).common) ? ' "Общ" - няма данни за ' + g.many + ', показан е общият бал.' : '');
+  }
 }
 
 function renderDetailTable(d) {
@@ -215,9 +238,10 @@ function renderDetailTable(d) {
     ? '<th class="num">Мин</th><th class="num">Мин М</th><th class="num">Мин Ж</th><th class="num">Макс</th><th class="num">Макс М</th><th class="num">Макс Ж</th>'
     : '<th class="num group-start">Мин</th><th class="num">Макс</th>';
   const yis = showGender ? [latestYi] : pageYears.map((y, i) => i).reverse();
+  const views = pageYears.map((y, yi) => yearView(d[yi], state.balGender));
   let thead = '<thead><tr><th rowspan="2" class="col-klass">Класиране</th>';
   yis.forEach((yi) => {
-    thead += '<th colspan="' + cols + '" class="center group-start">' + pageYears[yi] + '</th>';
+    thead += '<th colspan="' + cols + '" class="center group-start">' + pageYears[yi] + (!showGender && views[yi].common ? ' ' + commonTag() : '') + '</th>';
   });
   thead += '</tr><tr>';
   yis.forEach(() => { thead += sub; });
@@ -232,8 +256,9 @@ function renderDetailTable(d) {
           tbody += '<td class="num' + (si === 0 ? ' group-start' : '') + '">' + (k ? fmt(k[si]) : '-') + '</td>';
         }
       } else {
-        tbody += '<td class="num group-start">' + (k ? fmt(k[0]) : '-') + '</td>';
-        tbody += '<td class="num">' + (k ? fmt(k[3]) : '-') + '</td>';
+        const v = views[yi].k[ki];
+        tbody += '<td class="num group-start">' + (v ? fmt(v[0]) : '-') + '</td>';
+        tbody += '<td class="num">' + (v ? fmt(v[1]) : '-') + '</td>';
       }
     });
     tbody += '</tr>';
@@ -301,17 +326,24 @@ function renderCharts(d, label) {
   const minColor = token('--chart-bel', '#2f54e0');
   const maxColor = token('--chart-mat', '#e8850c');
 
+  // С избран пол - баловете за него. В тренда годините без данни за пола са празни: общият и този за
+  // пола не са една и съща величина и не се свързват с линия; ако няма нито една - целият тренд е общ.
+  const g = GENDERS[state.balGender];
+  const views = pageYears.map((y, yi) => yearView(d[yi], state.balGender));
+  const trendByGender = !!g && views.some((v) => !v.common && v.k.some(Boolean));
+  const basis = (byGender) => (!g ? '' : byGender ? ' за ' + g.many : ' - общ');
+
   const minTrend = [];
   const maxTrend = [];
   pageYears.forEach((y, yi) => {
-    const k1 = d[yi] ? d[yi][0] : null;
+    const k1 = trendByGender && views[yi].common ? null : views[yi].k[0];
     minTrend.push(k1 ? k1[0] : null);
-    maxTrend.push(k1 ? k1[3] : null);
+    maxTrend.push(k1 ? k1[1] : null);
   });
   const trend = chartBase(label + ' - 1-во класиране, тренд по години', pageYears.map(String), 'line');
   trend.series = [
-    { name: 'Мин. бал', data: minTrend, color: minColor },
-    { name: 'Макс. бал', data: maxTrend, color: maxColor, dashStyle: 'ShortDash' },
+    { name: 'Мин. бал' + basis(trendByGender), data: minTrend, color: minColor },
+    { name: 'Макс. бал' + basis(trendByGender), data: maxTrend, color: maxColor, dashStyle: 'ShortDash' },
     ...balLegendSeries()
   ];
   if (trendChart) {
@@ -338,14 +370,14 @@ function renderCharts(d, label) {
     const minK = [];
     const maxK = [];
     for (let ki = 0; ki < 4; ki++) {
-      const k = d[yi] ? d[yi][ki] : null;
+      const k = views[yi].k[ki];
       minK.push(k ? k[0] : null);
-      maxK.push(k ? k[3] : null);
+      maxK.push(k ? k[1] : null);
     }
     const opts = chartBase('Балове по класирания (' + pageYears[yi] + ')', KLASS_NAMES, 'column');
     opts.series = [
-      { name: 'Мин. бал', data: minK, color: minColor },
-      { name: 'Макс. бал', data: maxK, color: maxColor },
+      { name: 'Мин. бал' + basis(!views[yi].common), data: minK, color: minColor },
+      { name: 'Макс. бал' + basis(!views[yi].common), data: maxK, color: maxColor },
       ...balLegendSeries()
     ];
     klasiraneCharts.push(createChart('klasirane-chart-' + ci, opts));
@@ -360,27 +392,32 @@ function buildOverviewRows() {
     const school = schools[code];
     Object.keys(school.p).forEach((pcode) => {
       const d = visibleData(school.p[pcode].d);
-      const yearMins = d.map((yearData) => {
-        const k1 = yearData && yearData[0];
-        return k1 ? k1[0] : null;
-      });
-      const latest = latestYi >= 0 ? yearMins[latestYi] : null;
-      const prev = latestYi >= 1 ? yearMins[latestYi - 1] : null;
-      let trend = '';
-      if (latest !== null && prev !== null) {
-        trend = latest > prev + 0.5 ? 'up' : latest < prev - 0.5 ? 'down' : 'same';
-      }
-      rows.push({ code, pcode, school: school.n, schoolFull: school.f, profile: school.p[pcode].n, yearMins, trend, d, reach: null,
+      rows.push({ code, pcode, school: school.n, schoolFull: school.f, profile: school.p[pcode].n, d, views: [], yearMins: [], trend: '', reach: null,
         hay: searchKey(school.n + ' ' + school.f + ' ' + school.p[pcode].n + ' ' + expandAbbreviations(school.n + ' ' + school.f)) });
     });
   });
   return rows;
 }
 
+/** Минимумите на 1-во класиране и трендът на всеки ред - според избрания пол. */
+function applyGenderToRows() {
+  overviewRows.forEach((r) => {
+    r.views = r.d.map((yearData) => yearView(yearData, state.balGender));
+    r.yearMins = r.views.map((v) => (v.k[0] ? v.k[0][0] : null));
+    const latest = latestYi >= 0 ? r.yearMins[latestYi] : null;
+    const prev = latestYi >= 1 ? r.yearMins[latestYi - 1] : null;
+    r.trend = '';
+    // Общ минимум срещу минимум за пола не е тренд.
+    if (latest !== null && prev !== null && r.views[latestYi].common === r.views[latestYi - 1].common) {
+      r.trend = latest > prev + 0.5 ? 'up' : latest < prev - 0.5 ? 'down' : 'same';
+    }
+  });
+}
+
 /** Докъде стига "Моят бал" за всеки ред (null без бал). */
 function applyBalToRows() {
   overviewRows.forEach((r) => {
-    r.reach = state.bal !== null && latestYi >= 0 ? reach(r.d, state.bal, latestYi) : null;
+    r.reach = state.bal !== null && latestYi >= 0 ? reach(r.views[latestYi], state.bal) : null;
   });
 }
 
@@ -448,6 +485,7 @@ function renderOverviewHeader() {
   const th = (col, label, cls, title) => '<th class="' + cls + '" aria-sort="' + dir(col) + '"' + (title ? ' title="' + title + '"' : '') + '>'
     + sortBtn(col, label, false) + '</th>';
   const compact = OVERVIEW_COMPACT.matches;
+  const g = GENDERS[state.balGender];
   const balLabel = 'Моят бал ' + (withBal ? state.bal.toFixed(2) : '');
   let html = '<tr><th class="num col-num">#</th>';
   if (compact) {
@@ -470,8 +508,9 @@ function renderOverviewHeader() {
   for (let yi = latestYi; yi >= overviewFirstShownYi(); yi--) {
     const y = String(pageYears[yi]);
     // Надписът е в един span: .num .th-sort е row-reverse и иначе "26" би излязло пред "Мин.".
-    html += th('year-' + yi, '<span>Мин. <span class="th-qual"><span class="sr-only">' + y.slice(0, 2) + '</span>' + y.slice(-2) + '</span></span>',
-      'num col-score' + (withBal && !compact ? ' group-start' : ''), 'Минимален бал на 1-во класиране, ' + y);
+    html += th('year-' + yi, '<span>Мин. <span class="th-qual"><span class="sr-only">' + y.slice(0, 2) + '</span>' + y.slice(-2) + '</span>'
+      + (g ? '<span class="th-gender">' + g.many + '</span>' : '') + '</span>',
+      'num col-score' + (withBal && !compact ? ' group-start' : ''), 'Минимален бал' + (g ? ' за ' + g.many : '') + ' на 1-во класиране, ' + y);
   }
   el.thead.innerHTML = html + (withBal ? '' : '<th class="center col-trend group-start">Тренд</th>') + '</tr>';
 }
@@ -484,9 +523,12 @@ const TREND = {
 
 /**
  * Какво значи "Моят бал" за паралелката през последната година - с думи: извод ("Стига за 1-во
- * класиране", "Стига за 3-то класиране", "Не стига") и подробност с точките. HTML без данни от
- * потребителя (само числа и имената на класиранията).
+ * класиране", "Стига за 3-то класиране", "Не стига") и подробност с точките. С избран пол всичко е по
+ * минимума за него; ако такъв няма - по общия, и подробността го казва ("общият минимум на …").
+ * HTML без данни от потребителя (само числа и имената на класиранията).
  */
+const minimumOf = (r) => (r.views[latestYi].common ? 'общият минимум' : 'минимумът');
+
 function verdict(r) {
   const x = r.reach;
   const k = (ki) => '<span class="verdict__k">' + KLASS_NAMES[ki] + '</span>';
@@ -497,12 +539,12 @@ function verdict(r) {
     // Минимумът, който балът преминава - по него е подредбата - и с колко е над него.
     const over = Math.round((state.bal - x.mins[x.klass]) * 100) / 100;
     return { kind: x.klass === 0 ? 'in' : 'later', title: 'Стига за ' + k(x.klass) + ' класиране',
-      detail: 'минимумът на ' + k(x.klass) + ' е ' + x.mins[x.klass].toFixed(2) + ' - '
+      detail: minimumOf(r) + ' на ' + k(x.klass) + ' е ' + x.mins[x.klass].toFixed(2) + ' - '
         + (over === 0 ? 'балът е равен на него' : 'с ' + over.toFixed(2) + ' т. над него') };
   }
   const short = Math.round((x.mins[x.lowest] - state.bal) * 100) / 100;
   return { kind: 'out', title: 'Не стига',
-    detail: lacking(short, false) + ' до минимума на ' + k(x.lowest) + ' класиране' };
+    detail: lacking(short, false) + ' до ' + (r.views[latestYi].common ? 'общия минимум' : 'минимума') + ' на ' + k(x.lowest) + ' класиране' };
 }
 
 /** "липсват 3.50 т.", но "липсва 1.00 т." (точно една точка - единствено число). */
@@ -519,7 +561,7 @@ function nearVerdict(r) {
   const k = (ki) => '<span class="verdict__k">' + KLASS_NAMES[ki] + '</span>';
   const short = Math.round((x.mins[0] - state.bal) * 100) / 100;
   return { kind: 'near', title: lacking(short, true) + ' за ' + k(0) + ' класиране',
-    detail: 'минимумът на ' + k(0) + ' е ' + x.mins[0].toFixed(2) + ' - '
+    detail: minimumOf(r) + ' на ' + k(0) + ' е ' + x.mins[0].toFixed(2) + ' - '
       + (x.klass > 0 ? 'балът стига за ' + k(x.klass) : 'не стига и за по-късно') };
 }
 
@@ -601,7 +643,7 @@ function renderOverview() {
           + (withBal ? '<td class="col-verdict">' + verdictHtml(r, inNear) + '</td>' : ''));
     for (let yi = latestYi; yi >= firstYi; yi--) {
       const v = r.yearMins[yi];
-      html += '<td class="num' + (withBal && !compact ? ' group-start' : '') + '">' + fmt(v) + '</td>';
+      html += '<td class="num' + (withBal && !compact ? ' group-start' : '') + '">' + fmt(v) + (v !== null && r.views[yi].common ? commonTag() : '') + '</td>';
     }
     return html + (withBal ? '' : '<td class="center group-start">' + (TREND[r.trend] || '') + '</td>') + '</tr>';
   }).join('');
@@ -613,6 +655,7 @@ const BAL_HINT = el.balHint ? el.balHint.textContent : '';
 let reachOnlyPref = false;  // "Само паралелките, за които балът стига" - по подразбиране изключено ("Не стига" се вижда)
 let balTimer = 0;
 
+const isGender = (v) => v === 'm' || v === 'f';
 const pl = (n) => (n === 1 ? 'паралелка' : 'паралелки');
 
 /** Обобщението над таблицата: за колко паралелки балът стига на 1-во, на по-късно класиране и за колко не. */
@@ -620,6 +663,8 @@ function balSummaryHtml() {
   let active = 0;
   let first = 0;
   let later = 0;
+  let common = 0;       // редове по общия минимум - без данни за избрания пол
+  let commonOnly = 0;   // не стига за избрания пол, но стига по общия минимум
   overviewRows.forEach((r) => {
     if (!r.reach || r.reach.lowest < 0) {
       return;
@@ -629,6 +674,11 @@ function balSummaryHtml() {
       first++;
     } else if (r.reach.klass > 0) {
       later++;
+    }
+    if (r.views[latestYi].common) {
+      common++;
+    } else if (r.reach.klass < 0 && reach(yearView(r.d[latestYi], ''), state.bal).klass >= 0) {
+      commonOnly++;
     }
   });
   const out = active - first - later;
@@ -640,9 +690,16 @@ function balSummaryHtml() {
   if (later) {
     parts.push((first ? 'за още ' + b(later) : 'за ' + b(later) + ' ' + pl(later)) + ' на по-късно класиране');
   }
-  let line = 'Бал <strong>' + state.bal.toFixed(2) + '</strong> спрямо минималните балове от ' + pageYears[latestYi] + ': '
+  const g = GENDERS[state.balGender];
+  let line = 'Бал <strong>' + state.bal.toFixed(2) + '</strong> спрямо минималните балове ' + (g ? 'за ' + g.many + ' ' : '') + 'от ' + pageYears[latestYi] + ': '
     + (parts.length ? 'стига ' + parts.join(' и ') + (out ? ', за ' + b(out) + ' не стига' : '') : 'не стига за нито една паралелка')
     + '.';
+  if (common) {
+    line += ' За ' + b(common) + ' ' + (common === 1 ? 'паралелка' : 'паралелки') + ' няма данни за ' + g.many + ' - сравнението е с общия минимум (отбелязан с "общ").';
+  }
+  if (commonOnly) {
+    line += ' За ' + b(commonOnly) + ' от тези, за които не стига, балът стига по общия минимум за момчета и момичета.';
+  }
   // Скритите редове се казват направо - иначе числото "не стига" няма с какво да се сравни в таблицата.
   if (state.reachOnly && out) {
     line += ' Паралелките, за които не стига, са скрити - изключете "Само паралелките, за които балът стига", за да ги видите.';
@@ -652,8 +709,50 @@ function balSummaryHtml() {
     // "Моят бал", за да е вярно и когато таблицата е подредена по друга колона.
     + '<span class="bal__note">Подредбата по "Моят бал" е ориентир, а не препоръка: най-отгоре са паралелките с минимум малко'
     + ' над и малко под вашия бал, после всички останали. Оценката и изборът къде да кандидатствате остават ваши.'
-    + ' Минималният бал е балът на последния приет на съответното класиране. Сравнението е по крайния'
-    + ' резултат, а не по формулата на всяка паралелка. Балът се пази само на това устройство.</span>';
+    + ' ' + balGenderNote() + ' Сравнението е по крайния'
+    + ' резултат, а не по формулата на всяка паралелка. ' + (el.balGender ? 'Балът и полът се пазят' : 'Балът се пази') + ' само на това устройство.</span>';
+}
+
+/** Какво е минималният бал при избрания пол (или защо изборът го няма). */
+function balGenderNote() {
+  const g = GENDERS[state.balGender];
+  if (g) {
+    return 'Минималният бал за ' + g.many + ' е балът на ' + g.last + ' на съответното класиране. Данните не показват дали паралелката'
+      + ' приема момчета и момичета поотделно - ако ги класира заедно, важи общият минимум (изберете "Без значение").';
+  }
+  return 'Минималният бал е балът на последния приет на съответното класиране. Той е общ за момчета и момичета - '
+    + (el.balGender ? 'изберете пол, за да видите баловете само за момчета или само за момичета.'
+      : 'за този град няма данни по пол за ' + pageYears[latestYi] + '.');
+}
+
+/** Бележката над таблицата: обобщението с бал; без бал - какво да се направи и по кой минимум е таблицата. */
+function renderBalHint() {
+  const g = GENDERS[state.balGender];
+  el.balHint.classList.remove('is-error');
+  if (state.bal !== null) {
+    el.balHint.innerHTML = balSummaryHtml();
+  } else if (g) {
+    el.balHint.textContent = 'Таблицата показва минималните балове за ' + g.many + '. Където няма данни за ' + g.many
+      + ', е общият минимум - отбелязан с "общ". Въведете своя бал, за да видите за кои паралелки стига. '
+      + balGenderNote() + ' Балът и полът се пазят само на това устройство.';
+  } else {
+    el.balHint.textContent = BAL_HINT;
+  }
+}
+
+/** "Пол" до "Моят бал": всички балове на страницата стават за избрания пол. */
+function setBalGender(value) {
+  state.balGender = isGender(value) ? value : '';
+  applyGenderToRows();
+  applyBalToRows();
+  renderOverviewHeader();
+  renderOverview();
+  if (el.balInput.getAttribute('aria-invalid') !== 'true') {
+    renderBalHint();
+  }
+  if (state.school) {
+    showDetail();
+  }
 }
 
 function setBal(value) {
@@ -673,12 +772,7 @@ function setBal(value) {
   applyBalToRows();
   renderOverviewHeader();
   renderOverview();
-  if (value === null) {
-    el.balHint.textContent = BAL_HINT;
-  } else {
-    el.balHint.innerHTML = balSummaryHtml();
-  }
-  el.balHint.classList.remove('is-error');
+  renderBalHint();
   if (state.school && window.Highcharts) {
     showDetail();   // линията "Моят бал" в графиките на избраната паралелка
   }
@@ -689,15 +783,20 @@ function persistBal() {
   const v = {
     bal: el.balInput.value.trim(), bel: el.bel.value.trim(), mat: el.mat.value.trim(),
     formula: el.formula.value, grade1: el.grade1.value, grade2: el.grade2.value,
-    school: calcSchool ? calcSchool.code : '', schoolCity: calcSchool ? CITY : ''
+    school: calcSchool ? calcSchool.code : '', schoolCity: calcSchool ? CITY : '',
+    gender: state.balGender
   };
   // Училище, избрано на страницата на друг град, остава запазено, докато точките са все още неговите.
   const prev = readSavedBal();
+  // В град без данни по пол избора го няма - запазеният от друг град остава.
+  if (!el.balGender && prev && isGender(prev.gender)) {
+    v.gender = prev.gender;
+  }
   if (!calcSchool && prev && prev.school && prev.schoolCity && prev.schoolCity !== CITY && prev.bel === v.bel && prev.mat === v.mat) {
     v.school = prev.school;
     v.schoolCity = prev.schoolCity;
   }
-  const empty = !v.bal && !v.bel && !v.mat && v.formula === FORMULAS[0].key
+  const empty = !v.bal && !v.bel && !v.mat && !v.gender && v.formula === FORMULAS[0].key
     && v.grade1 === DEFAULT_GRADE && v.grade2 === DEFAULT_GRADE;
   saveBal(empty ? null : v);
 }
@@ -949,6 +1048,10 @@ function setupBal() {
   if (saved) {
     const str = (v) => (typeof v === 'string' ? v : '');
     el.balInput.value = str(saved.bal);
+    if (el.balGender && isGender(saved.gender)) {
+      el.balGender.value = saved.gender;
+      setBalGender(saved.gender);
+    }
     el.bel.value = str(saved.bel);
     el.mat.value = str(saved.mat);
     if (FORMULAS.some((f) => f.key === saved.formula)) {
@@ -994,6 +1097,12 @@ function setupBal() {
       readBalInput(true);
     }
   });
+  if (el.balGender) {
+    el.balGender.addEventListener('change', () => {
+      setBalGender(el.balGender.value);
+      persistBal();
+    });
+  }
   el.balOnly.addEventListener('change', () => {
     reachOnlyPref = el.balOnly.checked;
     state.reachOnly = state.bal !== null && reachOnlyPref;
@@ -1091,6 +1200,7 @@ function init() {
     return;
   }
   overviewRows = buildOverviewRows();
+  applyGenderToRows();
   renderOverviewHeader();
   renderOverview();
   setupSchoolCombobox();
@@ -1150,6 +1260,7 @@ function init() {
   el.gender.addEventListener('change', () => {
     state.gender = el.gender.checked;
     if (state.school) {
+      renderGenderNote(currentData());
       renderDetailTable(currentData());
     }
     writeUrl();
