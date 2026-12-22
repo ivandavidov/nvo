@@ -589,10 +589,12 @@ function renderOverview() {
     rows = rows.filter((r) => r.reach && r.reach.lowest >= 0 && (!state.reachOnly || r.reach.klass >= 0));
   }
   rows = sortRows(rows);
-  // Подредбата по подразбиране с бал ("Моят бал" от 1-во класиране) е на три секции, всяка със
+  // Подредбата по подразбиране с бал ("Моят бал" от 1-во класиране) е на до четири секции, всяка със
   // заглавен ред и плътна черта отгоре: 1) "Почти стига за 1-во класиране" - 5-те паралелки, за които
   // до минимума на 1-во липсват най-малко точки (и когато балът стига на по-късно класиране); 2) "Стига
-  // за 1-во класиране" - 5-те с най-висок минимум; 3) всички останали в същия ред, без повторения.
+  // за 1-во класиране" - 5-те с най-висок минимум; 3) останалите, за които балът стига (на 1-во или по-късно);
+  // 4) останалите, за които не стига за нито едно класиране. В 3) и 4) - същият ред, без повторения;
+  // "Не стига" винаги е накрая (reachSortKey), затова границата между тях е една.
   // При подредба по друга колона - обикновен списък.
   let near = [];
   let top = [];
@@ -625,8 +627,17 @@ function renderOverview() {
   if (top.length) {
     sections.push({ at: near.length, title: 'Стига за 1-во класиране - ' + some(top.length) + ' с най-висок минимум' });
   }
-  if (sections.length && rows.length > near.length + top.length) {
-    sections.push({ at: near.length + top.length, title: 'Всички останали - по минимума, който балът преминава, включително на по-късно класиране' });
+  if (sections.length) {
+    const from = near.length + top.length;
+    const rest = rows.slice(from);
+    const out = rest.filter((r) => r.reach.klass < 0).length;
+    const others = (n, order) => (n === 1 ? 'останалата паралелка' : 'останалите, ' + order);
+    if (rest.length > out) {
+      sections.push({ at: from, title: 'Стига за 1-во или по-късно класиране - ' + others(rest.length - out, 'по минимума, който балът преминава') });
+    }
+    if (out) {
+      sections.push({ at: rows.length - out, title: 'Не стига за нито едно класиране - ' + others(out, 'по точките, които липсват') });
+    }
   }
   const groupRow = (s, n) => '<tr class="ov-group' + (n ? ' ov-group--sep' : '') + '"><th colspan="' + cols + '">' + s.title + '</th></tr>';
   el.tbody.innerHTML = rows.map((r, i) => {
