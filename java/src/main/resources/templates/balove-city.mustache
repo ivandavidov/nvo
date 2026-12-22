@@ -36,16 +36,19 @@
       </ol>
     </nav>
 
-    <header class="page-head">
-      <p class="page-head__eyebrow">{{#icon}}target{{/icon}} Прием след 7 клас · {{cityName}}</p>
-      <h1 class="page-head__title">Минимални и максимални балове по паралелки след 7 клас - {{cityName}}</h1>
+    <header class="page-head page-head--num">
+      <span class="page-head__num" aria-hidden="true">7</span>
+      <div>
+        <p class="page-head__eyebrow">Прием след 7 клас · {{cityName}}</p>
+        <h1 class="page-head__title">Минимални и максимални балове по паралелки след 7 клас - {{cityName}}</h1>
+      </div>
       <p class="page-head__lead">Баловете на приетите ученици по паралелки и класирания за последните години - изберете паралелка за подробности, разгледайте водещите паралелки в града или въведете своя бал и вижте за кои паралелки стига.</p>
       <div class="page-head__actions cluster">
 {{#hasNvo}}
-        <a class="btn" href="../../#{{citySlug}}">{{#icon}}trophy{{/icon}} <span class="chip__long">НВО 7 клас - {{cityName}}</span><span class="chip__short">НВО 7 клас</span></a>
+        <a class="btn" href="../../#{{citySlug}}"><span class="chip__long">НВО 7 клас - {{cityName}}</span><span class="chip__short">НВО 7 клас</span></a>
 {{/hasNvo}}
-        <a class="btn" href="../">{{#icon}}pin{{/icon}} <span class="chip__long">Всички градове</span><span class="chip__short">Градове</span></a>
-        <a class="btn btn--ghost" href="../../../blog/kak-da-chetem-balovete/">{{#icon}}news{{/icon}} <span class="chip__long">Как да четем баловете</span><span class="chip__short">Как да четем</span></a>
+        <a class="btn" href="../"><span class="chip__long">Всички градове</span><span class="chip__short">Градове</span></a>
+        <a class="btn btn--ghost" href="../../../blog/kak-da-chetem-balovete/"><span class="chip__long">Как да четем баловете</span><span class="chip__short">Как да четем</span></a>
         {{{exportMenu}}}
       </div>
     </header>
@@ -91,7 +94,6 @@
           </div>
         </details>
         <div class="empty" id="detail-empty">
-          <div class="empty__icon">{{#icon}}target{{/icon}}</div>
           <p class="empty__title">Изберете училище</p>
           <p>или кликнете ред в класацията на паралелките по-долу.</p>
         </div>

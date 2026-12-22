@@ -120,20 +120,22 @@ public class IndexGenerator {
                   </script>
                 %s
                   <style>
-                    .api-docs .api-base { margin-bottom: var(--sp-6); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--border);
-                      border-radius: var(--radius-md); background: var(--surface); font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-3); }
+                    .api-docs .api-base { margin-bottom: var(--sp-6); padding: var(--sp-3) 0; border: solid var(--border); border-width: 1px 0;
+                      font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-3); }
                     .api-docs .api-base code { border: 0; background: none; color: var(--text); }
-                    .api-docs h4 { margin: var(--sp-8) 0 var(--sp-3) !important; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-4); }
-                    .endpoint { margin-bottom: var(--sp-2); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
-                    .endpoint-header { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); cursor: pointer; user-select: none; }
+                    .api-docs h4 { margin: var(--sp-8) 0 var(--sp-3) !important; font-size: var(--fs-xs); font-weight: 700; color: var(--text-3); }
+                    .api-docs h2 { margin: var(--sp-10) 0 0 !important; padding: var(--sp-3) 0; border-top: 2px solid var(--rule); }
+                    @media (min-width: 1000px) { .api-docs h2 { margin-left: -84px !important; padding-left: 84px; } }
+                    .endpoint { border-top: 1px solid var(--border); }
+                    .endpoint-header { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; cursor: pointer; user-select: none; }
                     .endpoint-header:hover { background: var(--surface-2); }
-                    .method { flex-shrink: 0; padding: 0.15rem 0.5rem; border-radius: var(--radius-xs); background: var(--success-soft); color: var(--success);
+                    .method { flex-shrink: 0; color: var(--success);
                       font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700; }
-                    .path { font-family: var(--font-mono); font-size: var(--fs-md); color: var(--text); text-decoration: none; }
+                    .path { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs-md); color: var(--text); text-decoration: none; }
                     a.path:hover { color: var(--primary); text-decoration: underline; }
                     .path-param { color: var(--primary); }
                     .endpoint-desc { margin-left: auto; color: var(--text-3); font-size: var(--fs-sm); text-align: right; }
-                    .endpoint-body { display: none; padding: var(--sp-4); border-top: 1px solid var(--border); }
+                    .endpoint-body { display: none; padding: 0 0 var(--sp-5); }
                     .endpoint.open .endpoint-body { display: block; }
                     .endpoint-arrow { color: var(--text-4); font-size: var(--fs-xs); transition: transform var(--dur) var(--ease); }
                     .endpoint.open .endpoint-arrow { transform: rotate(90deg); }

@@ -51,8 +51,45 @@ function configureOnce(H) {
   });
 }
 
-/** Базовите опции (без серии) за линейна графика по години. */
-export function lineOptions({ height = 380, min, max, categories = [] } = {}) {
+/**
+ * Лист от тетрадка под линиите: 'lines' - широки редове (БЕЛ), 'squares' - квадратчета (МАТ).
+ * Редовете делят на равно разстоянието между стойностите на оста, а отвесните линии - между
+ * годините, така че всяка стойност и всяка година са точно на линия.
+ */
+function drawPaper(chart, paper) {
+  if (chart.nvPaper) {
+    chart.nvPaper.destroy();
+    chart.nvPaper = null;
+  }
+  const { plotLeft: x0, plotTop: y0, plotWidth: w, plotHeight: h } = chart;
+  const ticks = (chart.yAxis[0].tickPositions || []).map((v) => chart.yAxis[0].toPixels(v)).sort((a, b) => a - b);
+  if (ticks.length < 2 || w <= 0 || h <= 0) {
+    return;
+  }
+  const years = chart.xAxis[0].categories || [];
+  const yearStep = years.length > 1 ? chart.xAxis[0].toPixels(1) - chart.xAxis[0].toPixels(0) : w;
+  const cell = paper === 'squares' ? 20 : 30;
+  const tickStep = ticks[1] - ticks[0];
+  const row = tickStep / Math.max(1, Math.round(tickStep / cell));
+  const path = [];
+  const crisp = (v) => Math.round(v) + 0.5;
+  for (let y = ticks[0]; y <= y0 + h + 0.5; y += row) {
+    path.push(['M', x0, crisp(y)], ['L', x0 + w, crisp(y)]);
+  }
+  if (paper === 'squares') {
+    const col = yearStep / Math.max(1, Math.round(yearStep / row));
+    const first = chart.xAxis[0].toPixels(0);
+    for (let x = first - Math.floor((first - x0) / col) * col; x <= x0 + w + 0.5; x += col) {
+      path.push(['M', crisp(x), y0], ['L', crisp(x), y0 + h]);
+    }
+  }
+  chart.nvPaper = chart.renderer.path(path)
+    .attr({ stroke: token('--chart-grid', '#cfd9ec'), 'stroke-width': 1, zIndex: 0 })
+    .add();
+}
+
+/** Базовите опции (без серии) за линейна графика по години; paper - вж. drawPaper. */
+export function lineOptions({ height = 380, min, max, categories = [], paper } = {}) {
   const text = token('--text', '#0d1424');
   const muted = token('--chart-axis', '#5f6b82');
   const grid = token('--chart-grid', '#e8ecf2');
@@ -66,7 +103,8 @@ export function lineOptions({ height = 380, min, max, categories = [] } = {}) {
       backgroundColor: 'transparent',
       animation: false,
       spacing: [8, 4, 4, 0],
-      style: { fontFamily: font }
+      style: { fontFamily: font },
+      events: paper ? { render() { drawPaper(this, paper); } } : {}
     },
     title: { text: null },
     credits: { enabled: false },
@@ -85,6 +123,7 @@ export function lineOptions({ height = 380, min, max, categories = [] } = {}) {
       floor: min,
       ceiling: max,
       gridLineColor: grid,
+      gridLineWidth: paper ? 0 : 1,
       labels: { style: { color: muted, fontSize: '12px' } }
     },
     tooltip: {
@@ -93,15 +132,15 @@ export function lineOptions({ height = 380, min, max, categories = [] } = {}) {
       animation: false,
       backgroundColor: surface,
       borderColor: border,
-      borderRadius: 10,
-      shadow: { color: 'rgba(16,24,40,0.12)', offsetX: 0, offsetY: 6, opacity: 1, width: 18 },
+      borderRadius: 3,
+      shadow: { color: 'rgba(20,24,58,0.12)', offsetX: 0, offsetY: 6, opacity: 1, width: 18 },
       padding: 10,
       style: { color: text, fontSize: '13px' }
     },
     plotOptions: {
       series: {
         animation: false,
-        lineWidth: 2.25,
+        lineWidth: 2.75,
         connectNulls: false,
         marker: { enabled: true, radius: 3.5, symbol: 'circle', lineWidth: 0 },
         states: { hover: { lineWidthPlus: 1 }, inactive: { opacity: 0.25 } }

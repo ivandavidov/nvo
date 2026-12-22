@@ -9,11 +9,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; font-src 'self'; frame-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0e16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16211d" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="../../images/favicon-4.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../../images/favicon-4.png">
-  <link rel="preload" href="../../fonts/inter/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/sofia-sans/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/site.css">
   <script src="../../js/theme.js"></script>
   <script type="module" src="../../js/site.js"></script>
@@ -50,7 +50,7 @@
   <header class="site-header">
     <div class="container container--wide site-header__inner">
       <a class="brand" href="../../" aria-label="НВО и ДЗИ - начало">
-        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
         <span>НВО <span class="brand__and">и</span> ДЗИ</span>
       </a>
       <nav class="site-nav" aria-label="Основна навигация">
@@ -134,7 +134,6 @@
 
     <header class="card school-hero">
       <div class="school-hero__main">
-        <span class="school-hero__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 10 12 4l10 6"/><path d="M5 10v10M19 10v10M3 20h18M10 20v-5h4v5"/></svg></span>
         <div class="school-hero__text">
           <h1 class="school-hero__title">СУ Тодор Кирков</h1>
           <p class="school-hero__official">Средно училище &quot;Тодор Кирков&quot;</p>
@@ -150,8 +149,8 @@
         </div>
       </div>
       <div class="cluster school-hero__actions">
-        <a class="btn" href="https://todorkirkov-su.com" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Уебсайт</a>
-        <a class="btn" href="../../7/balove/lovech/?school&#x3D;1100316" title="Минимални и максимални балове за прием след 7 клас по паралелки"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> <span class="chip__long">Балове след 7 клас</span><span class="chip__short">Балове</span></a>
+        <a class="btn" href="https://todorkirkov-su.com" target="_blank" rel="noopener noreferrer">Уебсайт</a>
+        <a class="btn" href="../../7/balove/lovech/?school&#x3D;1100316" title="Минимални и максимални балове за прием след 7 клас по паралелки"><span class="chip__long">Балове след 7 клас</span><span class="chip__short">Балове</span></a>
         <button type="button" class="btn btn--primary" id="school-pdf"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Изтеглете PDF</button>
       </div>
     </header>
@@ -167,11 +166,14 @@
 
     <section class="card school-grade" id="grade-4" aria-labelledby="grade-4-title">
       <div class="card__head">
-        <div>
-          <h2 class="card__title" id="grade-4-title">НВО 4 клас</h2>
-          <p class="muted text-sm">СУ Тодор Кирков (Ловеч)</p>
+        <div class="school-grade__title">
+          <span class="field-num" aria-hidden="true">4</span>
+          <div>
+            <h2 class="card__title" id="grade-4-title">НВО 4 клас</h2>
+            <p class="muted text-sm">СУ Тодор Кирков (Ловеч)</p>
+          </div>
         </div>
-        <a class="btn btn--sm btn--soft" href="../../4/?school=1100316"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> Сравнете с други училища</a>
+        <a class="btn btn--sm" href="../../4/?school=1100316">Сравнете с други училища</a>
       </div>
       <div class="card__body school-grade__body">
         <div class="kpis">
@@ -224,11 +226,14 @@
     </section>
     <section class="card school-grade" id="grade-7" aria-labelledby="grade-7-title">
       <div class="card__head">
-        <div>
-          <h2 class="card__title" id="grade-7-title">НВО 7 клас</h2>
-          <p class="muted text-sm">СУ Тодор Кирков (Ловеч)</p>
+        <div class="school-grade__title">
+          <span class="field-num" aria-hidden="true">7</span>
+          <div>
+            <h2 class="card__title" id="grade-7-title">НВО 7 клас</h2>
+            <p class="muted text-sm">СУ Тодор Кирков (Ловеч)</p>
+          </div>
         </div>
-        <a class="btn btn--sm btn--soft" href="../../7/?school=1100316"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> Сравнете с други училища</a>
+        <a class="btn btn--sm" href="../../7/?school=1100316">Сравнете с други училища</a>
       </div>
       <div class="card__body school-grade__body">
         <div class="kpis">
@@ -281,11 +286,14 @@
     </section>
     <section class="card school-grade" id="grade-10" aria-labelledby="grade-10-title">
       <div class="card__head">
-        <div>
-          <h2 class="card__title" id="grade-10-title">НВО 10 клас</h2>
-          <p class="muted text-sm">СУ Тодор Кирков (Ловеч)</p>
+        <div class="school-grade__title">
+          <span class="field-num" aria-hidden="true">10</span>
+          <div>
+            <h2 class="card__title" id="grade-10-title">НВО 10 клас</h2>
+            <p class="muted text-sm">СУ Тодор Кирков (Ловеч)</p>
+          </div>
         </div>
-        <a class="btn btn--sm btn--soft" href="../../10/?school=1100316"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> Сравнете с други училища</a>
+        <a class="btn btn--sm" href="../../10/?school=1100316">Сравнете с други училища</a>
       </div>
       <div class="card__body school-grade__body">
         <div class="kpis">
@@ -336,11 +344,14 @@
     </section>
     <section class="card school-grade" id="grade-12" aria-labelledby="grade-12-title">
       <div class="card__head">
-        <div>
-          <h2 class="card__title" id="grade-12-title">ДЗИ 12 клас</h2>
-          <p class="muted text-sm">СУ Тодор Кирков (Ловеч)</p>
+        <div class="school-grade__title">
+          <span class="field-num" aria-hidden="true">12</span>
+          <div>
+            <h2 class="card__title" id="grade-12-title">ДЗИ 12 клас</h2>
+            <p class="muted text-sm">СУ Тодор Кирков (Ловеч)</p>
+          </div>
         </div>
-        <a class="btn btn--sm btn--soft" href="../../12/?school=1100316"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> Сравнете с други училища</a>
+        <a class="btn btn--sm" href="../../12/?school=1100316">Сравнете с други училища</a>
       </div>
       <div class="card__body school-grade__body">
         <div class="kpis">
@@ -396,7 +407,7 @@
     <div class="container container--wide site-footer__grid">
       <div class="site-footer__about">
         <a class="brand" href="../../">
-          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
           <span>НВО <span class="brand__and">и</span> ДЗИ</span>
         </a>
         <p>Резултатите от НВО и ДЗИ за всички училища в България - графики, класации и статистики по отворените данни на МОН.</p>

@@ -4,12 +4,9 @@
 import { formatRankValue, rankFor, renderableCities, cityRanking, sortRanking } from './model.js';
 import { noExamSource } from './config.js';
 import { SCHOOL_TYPES, schoolType, joinTypes } from './school-types.js';
+import { C, FONT, pt, addFonts, font, hline, fieldNumber, logo } from './pdf-theme.js';
 
-const FONT_FILE = 'NotoSans-Regular.ttf';
-const FONT_NAME = 'NotoSans';
 const PAGE_MARGIN_PT = 30;
-const TITLE_Y_PT = 28;
-const TABLE_START_Y_PT = 40;
 
 const ASSETS = new URL('../../', import.meta.url); // коренът на сайта
 const scripts = {};
@@ -69,29 +66,65 @@ export function fetchBase64(path) {
 
 export async function newDoc(ns, orientation) {
   const doc = new ns.jsPDF({ orientation, unit: 'pt', format: 'a4', compress: true });
-  doc.addFileToVFS(FONT_FILE, await fetchBase64('fonts/' + FONT_FILE));
-  doc.addFont(FONT_FILE, FONT_NAME, 'normal');
-  doc.setFont(FONT_NAME, 'normal');
+  await addFonts(doc, fetchBase64);
   return doc;
 }
 
 /** Адресът на сайта и "стр. / общо" в долния край на всяка страница. */
 export function addPageFooters(doc, margin = PAGE_MARGIN_PT) {
   const pageW = doc.internal.pageSize.getWidth();
+  const y = doc.internal.pageSize.getHeight() - 15;
   const pages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p);
-    doc.setFontSize(7);
-    doc.setTextColor(150);
-    doc.text('ivandavidov.github.io/nvo', pageW / 2, doc.internal.pageSize.getHeight() - 15, { align: 'center' });
-    doc.text(p + ' / ' + pages, pageW - margin, doc.internal.pageSize.getHeight() - 15, { align: 'right' });
-    doc.setTextColor(0);
+    hline(doc, margin, pageW - margin, y - 12);
+    font(doc, 'normal', 7.5, C.muted);
+    doc.text('ivandavidov.github.io/nvo', margin, y);
+    font(doc, 'medium', 7.5, C.text2);
+    doc.text(p + ' / ' + pages, pageW - margin, y, { align: 'right' });
   }
 }
 
-/** Шрифтът и отстъпите на таблиците в PDF-ите (за модула на баловете). */
-export const PDF_FONT = FONT_NAME;
+/** Отстъпът на таблиците в PDF-ите (за модула на баловете). */
 export const PDF_MARGIN = PAGE_MARGIN_PT;
+
+/**
+ * Заглавието на раздел: числото на класа в полето, червената линия, заглавие и редове с пояснения,
+ * вдясно - знакът на сайта. Връща y, от което започва съдържанието.
+ */
+export function sectionHead(doc, grade, title, notes) {
+  const right = doc.internal.pageSize.getWidth() - PAGE_MARGIN_PT;
+  const x = PAGE_MARGIN_PT + 44 + 12;
+  const bottom = 40 + notes.length * 12;
+  fieldNumber(doc, grade, PAGE_MARGIN_PT, 44, 20, bottom, 26);
+  logo(doc, right - 24, 21, 24);
+  font(doc, 'bold', 14, C.ink);
+  doc.text(title, x, 32);
+  notes.forEach((t, k) => {
+    font(doc, 'normal', 8, C.muted);
+    doc.text(t, x, 47 + k * 12);
+  });
+  return bottom + 12;
+}
+
+/**
+ * Общите опции на таблиците (AutoTable): редове с тънки линии, мастилена линия под заглавията;
+ * running - заглавието на раздела, повторено на страниците, на които таблицата продължава.
+ */
+export function tableStyle(running) {
+  return {
+    margin: { left: PAGE_MARGIN_PT, right: PAGE_MARGIN_PT, top: 36, bottom: 36 },
+    theme: 'plain',
+    styles: { font: FONT, fontStyle: 'normal', fontSize: pt(8), textColor: C.ink, lineColor: C.line, lineWidth: { bottom: 0.4 }, cellPadding: 3, overflow: 'linebreak' },
+    headStyles: { fontStyle: 'medium', textColor: C.text2, fillColor: C.surface, lineColor: C.ink, lineWidth: { bottom: 0.9 } },
+    didDrawPage: (d) => {
+      if (d.pageNumber > 1) {
+        font(d.doc, 'medium', 8, C.muted);
+        d.doc.text(running, PAGE_MARGIN_PT, 26);
+      }
+    }
+  };
+}
 
 /** Колоните на класацията (същите заглавия като в таблицата на сайта). */
 export function rankingHeaders(model) {
@@ -133,30 +166,47 @@ export function rankingCells(model, row, position) {
   return cells;
 }
 
+/** Числото с два знака след запетаята, както в таблицата на сайта. */
+function twoDecimals(text) {
+  return text !== '' && Number.isFinite(Number(text)) ? Number(text).toFixed(2) : text;
+}
+
 /** Заглавието (с показаните видове) и таблицата на класацията на един град, от текущата страница на doc. */
 function addRankingTable(doc, model, city, rows, types) {
   const { cfg } = model;
-  doc.setFontSize(12);
-  doc.text(cfg.tableTitleName + ' - ' + city.name + (types ? ' - ' + joinTypes(types) + ' училища' : '') + ' - ' + cfg.tableTitleType,
-    PAGE_MARGIN_PT, TITLE_Y_PT);
-  // Легендата на колоната "Тип / №" - вдясно на заглавието.
-  doc.setFontSize(8);
-  doc.setTextColor(100);
-  doc.text('Тип: ' + SCHOOL_TYPES.map((t) => t.letter + ' - ' + t.lower).join(', '), doc.internal.pageSize.getWidth() - PAGE_MARGIN_PT, TITLE_Y_PT, { align: 'right' });
-  const note = noExamNote(model);
-  if (note) {
-    doc.text(note, PAGE_MARGIN_PT, TITLE_Y_PT + 12);
-  }
-  doc.setTextColor(0);
-  doc.autoTable({
-    head: [rankingHeaders(model)],
-    body: rows.map((row, k) => rankingCells(model, row, k + 1)),
-    startY: TABLE_START_Y_PT + (note ? 12 : 0),
-    margin: { left: PAGE_MARGIN_PT, right: PAGE_MARGIN_PT },
-    theme: 'grid',
-    styles: { font: FONT_NAME, fontSize: 8, cellPadding: 3, overflow: 'linebreak' },
-    headStyles: { font: FONT_NAME, fillColor: [230, 230, 230], textColor: 20 }
+  const title = cfg.tableTitleName + ' - ' + city.name + (types ? ' - ' + joinTypes(types) + ' училища' : '') + ' - ' + cfg.tableTitleType;
+  const startY = sectionHead(doc, model.grade, title, [
+    // Легендата на колоната "Тип / №".
+    'Тип: ' + SCHOOL_TYPES.map((t) => t.letter + ' - ' + t.lower).join(', '),
+    noExamNote(model)
+  ].filter(Boolean));
+  // "95.08 / 158" е в две колони: резултатът е подравнен вдясно, а броят ученици - до него.
+  const split = (cells) => cells.flatMap((c, i) => {
+    if (i < 4) {
+      return [i === 2 ? twoDecimals(c) : c];
+    }
+    const [score, count] = c ? c.split(' / ') : ['', ''];
+    return [twoDecimals(score), count ? '/ ' + count : ''];
   });
+  const columnStyles = { 0: { halign: 'right', cellWidth: 26 }, 1: { cellWidth: 'auto' }, 2: { halign: 'right', cellWidth: 46, fontStyle: 'medium' }, 3: { halign: 'center', cellWidth: 48 } };
+  for (let i = 4; i < 16; i += 2) {
+    columnStyles[i] = { halign: 'right', cellWidth: 40, cellPadding: { top: 3, bottom: 3, left: 3, right: 1 } };
+    columnStyles[i + 1] = { textColor: C.muted, cellWidth: 36, cellPadding: { top: 3, bottom: 3, left: 1.5, right: 3 } };
+  }
+  doc.autoTable(Object.assign(tableStyle(title), {
+    head: [rankingHeaders(model).map((h, i) => (i < 4
+      ? { content: h, styles: { halign: ['right', 'left', 'right', 'center'][i] } }
+      : { content: h, colSpan: 2, styles: { halign: 'center' } }))],
+    body: rows.map((row, k) => split(rankingCells(model, row, k + 1))),
+    startY,
+    columnStyles,
+    didParseCell: (d) => {
+      // Отвесна линия пред всяка година.
+      if (d.section === 'body' && [4, 8, 12].includes(d.column.index)) {
+        d.cell.styles.lineWidth = Object.assign({ left: 0.4 }, d.cell.styles.lineWidth);
+      }
+    }
+  }));
 }
 
 /** PDF на класацията на град - видимите редове в текущата подредба и с показаните видове (null = всички). */
@@ -167,6 +217,7 @@ export async function rankingPdf(model, city, rows, types) {
   }
   const doc = await newDoc(ns, 'landscape');
   addRankingTable(doc, model, city, rows, types);
+  addPageFooters(doc);
   doc.save(model.cfg.exportPrefix + '-ranking-' + city.slug + '.pdf');
 }
 

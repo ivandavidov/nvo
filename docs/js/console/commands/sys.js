@@ -52,7 +52,7 @@ export function applyTheme(theme) {
   const t = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', t);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'light' ? '#f5f7fb' : '#0a0e16');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#fdfdfc' : '#16211d');
   try {
     localStorage.setItem(THEME_KEY, t);
   } catch {

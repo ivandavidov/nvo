@@ -56,11 +56,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; font-src 'self'; frame-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0e16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16211d" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-7.png">
-  <link rel="preload" href="../fonts/inter/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/sofia-sans/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/site.css">
   <script src="../js/theme.js"></script>
   <script type="module" src="../js/site.js"></script>
@@ -84,7 +84,7 @@
   <header class="site-header">
     <div class="container container--wide site-header__inner">
       <a class="brand" href="../" aria-label="НВО и ДЗИ - начало">
-        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
         <span>НВО <span class="brand__and">и</span> ДЗИ</span>
       </a>
       <nav class="site-nav" aria-label="Основна навигация">
@@ -196,7 +196,7 @@
         <div id="loading" class="stats-loading"><div class="skeleton" style="height:420px"></div></div>
         <div id="stats-content" hidden>
           <div class="stats-chapter" id="uchastie">
-            <h2 class="stats-chapter__title"><span class="stats-chapter__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>Участие и национална средна</h2>
+            <h2 class="stats-chapter__title"><span class="field-num" aria-hidden="true">1</span>Участие и национална средна</h2>
             <section class="card stat-section" id="s-participation">
               <div class="stat-head">
                 <div class="stat-head__text">
@@ -284,7 +284,7 @@
             </section>
           </div>
           <div class="stats-chapter" id="neravenstvo">
-            <h2 class="stats-chapter__title"><span class="stats-chapter__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></span>Разпределение и неравенство</h2>
+            <h2 class="stats-chapter__title"><span class="field-num" aria-hidden="true">2</span>Разпределение и неравенство</h2>
             <section class="card stat-section" id="s-percentile-fan">
               <div class="stat-head">
                 <div class="stat-head__text">
@@ -372,7 +372,7 @@
             </section>
           </div>
           <div class="stats-chapter" id="gradove">
-            <h2 class="stats-chapter__title"><span class="stats-chapter__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span>Градове</h2>
+            <h2 class="stats-chapter__title"><span class="field-num" aria-hidden="true">3</span>Градове</h2>
             <section class="card stat-section" id="s-city">
               <div class="stat-head">
                 <div class="stat-head__text">
@@ -443,7 +443,7 @@
             </section>
           </div>
           <div class="stats-chapter" id="predmeti">
-            <h2 class="stats-chapter__title"><span class="stats-chapter__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span>Предмети</h2>
+            <h2 class="stats-chapter__title"><span class="field-num" aria-hidden="true">4</span>Предмети</h2>
             <section class="card stat-section" id="s-bel-mat">
               <div class="stat-head">
                 <div class="stat-head__text">
@@ -504,7 +504,7 @@
             </section>
           </div>
           <div class="stats-chapter" id="razmer">
-            <h2 class="stats-chapter__title"><span class="stats-chapter__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Размер и стабилност</h2>
+            <h2 class="stats-chapter__title"><span class="field-num" aria-hidden="true">5</span>Размер и стабилност</h2>
             <section class="card stat-section" id="s-size">
               <div class="stat-head">
                 <div class="stat-head__text">
@@ -592,7 +592,7 @@
             </section>
           </div>
           <div class="stats-chapter" id="trend">
-            <h2 class="stats-chapter__title"><span class="stats-chapter__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Тренд и класации</h2>
+            <h2 class="stats-chapter__title"><span class="field-num" aria-hidden="true">6</span>Тренд и класации</h2>
             <section class="card stat-section" id="s-quadrant">
               <div class="stat-head">
                 <div class="stat-head__text">
@@ -785,7 +785,7 @@
     <div class="container container--wide site-footer__grid">
       <div class="site-footer__about">
         <a class="brand" href="../">
-          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
           <span>НВО <span class="brand__and">и</span> ДЗИ</span>
         </a>
         <p>Резултатите от НВО и ДЗИ за всички училища в България - графики, класации и статистики по отворените данни на МОН.</p>

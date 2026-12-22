@@ -9,11 +9,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; font-src 'self'; frame-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0e16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16211d" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="../../../images/favicon-7.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../../../images/favicon-7.png">
-  <link rel="preload" href="../../../fonts/inter/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../../fonts/sofia-sans/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../../css/site.css">
   <script src="../../../js/theme.js"></script>
   <script type="module" src="../../../js/site.js"></script>
@@ -50,7 +50,7 @@
   <header class="site-header">
     <div class="container container--wide site-header__inner">
       <a class="brand" href="../../../" aria-label="НВО и ДЗИ - начало">
-        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
         <span>НВО <span class="brand__and">и</span> ДЗИ</span>
       </a>
       <nav class="site-nav" aria-label="Основна навигация">
@@ -133,14 +133,17 @@
       </ol>
     </nav>
 
-    <header class="page-head">
-      <p class="page-head__eyebrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Прием след 7 клас · Велико Търново</p>
-      <h1 class="page-head__title">Минимални и максимални балове по паралелки след 7 клас - Велико Търново</h1>
+    <header class="page-head page-head--num">
+      <span class="page-head__num" aria-hidden="true">7</span>
+      <div>
+        <p class="page-head__eyebrow">Прием след 7 клас · Велико Търново</p>
+        <h1 class="page-head__title">Минимални и максимални балове по паралелки след 7 клас - Велико Търново</h1>
+      </div>
       <p class="page-head__lead">Баловете на приетите ученици по паралелки и класирания за последните години - изберете паралелка за подробности, разгледайте водещите паралелки в града или въведете своя бал и вижте за кои паралелки стига.</p>
       <div class="page-head__actions cluster">
-        <a class="btn" href="../../#veliko-turnovo"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> <span class="chip__long">НВО 7 клас - Велико Търново</span><span class="chip__short">НВО 7 клас</span></a>
-        <a class="btn" href="../"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> <span class="chip__long">Всички градове</span><span class="chip__short">Градове</span></a>
-        <a class="btn btn--ghost" href="../../../blog/kak-da-chetem-balovete/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg> <span class="chip__long">Как да четем баловете</span><span class="chip__short">Как да четем</span></a>
+        <a class="btn" href="../../#veliko-turnovo"><span class="chip__long">НВО 7 клас - Велико Търново</span><span class="chip__short">НВО 7 клас</span></a>
+        <a class="btn" href="../"><span class="chip__long">Всички градове</span><span class="chip__short">Градове</span></a>
+        <a class="btn btn--ghost" href="../../../blog/kak-da-chetem-balovete/"><span class="chip__long">Как да четем баловете</span><span class="chip__short">Как да четем</span></a>
         <details class="menu-button page-head__export" data-popover><summary class="btn btn--sm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span class="menu-button__long">Изтеглете данните</span><span class="menu-button__short">Изтеглете</span><span class="menu-button__caret"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="menu-button__panel"><p class="menu-button__title">Данни за Велико Търново</p><button type="button" class="menu-button__item" data-action="balove-csv"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span><strong>CSV</strong><span class="menu-button__hint">Таблица за Excel · всички години</span></span></button><a class="menu-button__item" href="../../../api/v1/balove/veliko-turnovo.json" download="balove-7-veliko-turnovo.json"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><span><strong>JSON</strong><span class="menu-button__hint">Данните от API-то · всички години</span></span></a><button type="button" class="menu-button__item" data-action="balove-pdf"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span><strong>PDF</strong><span class="menu-button__hint">Баловете за печат</span></span></button></div></details>
       </div>
     </header>
@@ -186,7 +189,6 @@
           </div>
         </details>
         <div class="empty" id="detail-empty">
-          <div class="empty__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
           <p class="empty__title">Изберете училище</p>
           <p>или кликнете ред в класацията на паралелките по-долу.</p>
         </div>
@@ -302,7 +304,7 @@
     <div class="container container--wide site-footer__grid">
       <div class="site-footer__about">
         <a class="brand" href="../../../">
-          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
           <span>НВО <span class="brand__and">и</span> ДЗИ</span>
         </a>
         <p>Резултатите от НВО и ДЗИ за всички училища в България - графики, класации и статистики по отворените данни на МОН.</p>

@@ -15,11 +15,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; font-src 'self'; frame-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0e16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16211d" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="./images/favicon-7.png">
-  <link rel="preload" href="./fonts/inter/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/sofia-sans/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/site.css">
   <link rel="stylesheet" href="./css/blog.css">
   <script src="./js/theme.js"></script>
@@ -64,7 +64,7 @@
   <header class="site-header">
     <div class="container container--wide site-header__inner">
       <a class="brand" href="./" aria-label="НВО и ДЗИ - начало" aria-current="page">
-        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
         <span>НВО <span class="brand__and">и</span> ДЗИ</span>
       </a>
       <nav class="site-nav" aria-label="Основна навигация">
@@ -137,11 +137,11 @@
   </header>
 
 
-  <main id="main">
+  <main id="main" class="home-page">
+    <div class="container sheet">
     <section class="home-hero">
-      <div class="container home-hero__inner">
-        <p class="page-head__eyebrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg> Отворени данни на МОН · 2019-2026</p>
-        <h1 class="home-hero__title">Резултатите от НВО и ДЗИ<br>за всяко училище в България</h1>
+      <div class="home-hero__text">
+        <h1 class="home-hero__title">Резултатите от НВО и ДЗИ за всяко училище в България</h1>
         <p class="home-hero__lead">Сравнявайте училища в графики, разгледайте класацията на всеки град, баловете за прием след 7 клас и тенденциите в цялата страна.</p>
         <div class="home-search">
           <div class="input-icon">
@@ -150,10 +150,18 @@
           </div>
           <span class="home-search__hint muted text-sm">или натиснете <kbd class="kbd">/</kbd> навсякъде в сайта</span>
         </div>
+        <p class="home-hero__source">Отворени данни на МОН · 2019-2026</p>
       </div>
+      <a class="home-paper" href="7/" aria-label="НВО след 7 клас - сравнете училища">
+        <span class="home-paper__title">НВО след 7 клас <span class="muted">- средно за училищата в страната</span></span>
+        <span class="home-paper__pair">
+          <span class="home-paper__sheet"><span class="home-paper__subject"><span class="home-paper__long">Български език и литература</span><span class="home-paper__short">БЕЛ</span></span><svg class="paper paper--b" viewBox="0 0 286 192" role="img" aria-label="2019: 53.21, 2020: 50.68, 2021: 53.38, 2022: 52.69, 2023: 53.90, 2024: 53.02, 2025: 54.11, 2026: 53.33"><path class="paper__grid" d="M28 8h256M28 40h256M28 72h256M28 104h256M28 136h256M28 168h256"/><text class="paper__axis" text-anchor="end" x="22" y="172">20</text><text class="paper__axis" text-anchor="end" x="22" y="140">30</text><text class="paper__axis" text-anchor="end" x="22" y="108">40</text><text class="paper__axis" text-anchor="end" x="22" y="76">50</text><text class="paper__axis" text-anchor="end" x="22" y="44">60</text><text class="paper__axis" text-anchor="end" x="22" y="12">70</text><text class="paper__axis" text-anchor="middle" x="44" y="185">2019</text><text class="paper__axis" text-anchor="middle" x="268" y="185">2026</text><path class="paper__line" d="M44 61.7 L76 69.8 L108 61.2 L140 63.4 L172 59.5 L204 62.3 L236 58.8 L268 61.3"/><circle cx="44" cy="61.7" r="3.2"/><text class="paper__val" text-anchor="start" x="38" y="51.7">53.21</text><circle cx="76" cy="69.8" r="3.2"/><circle cx="108" cy="61.2" r="3.2"/><circle cx="140" cy="63.4" r="3.2"/><circle cx="172" cy="59.5" r="3.2"/><circle cx="204" cy="62.3" r="3.2"/><circle cx="236" cy="58.8" r="3.2"/><circle cx="268" cy="61.3" r="3.2"/><text class="paper__val" text-anchor="end" x="274" y="81.3">53.33</text></svg></span>
+          <span class="home-paper__sheet"><span class="home-paper__subject"><span class="home-paper__long">Математика</span><span class="home-paper__short">МАТ</span></span><svg class="paper paper--m" viewBox="0 0 286 192" role="img" aria-label="2019: 32.98, 2020: 35.07, 2021: 36.74, 2022: 34.15, 2023: 34.02, 2024: 40.85, 2025: 40.74, 2026: 36.27"><path class="paper__grid" d="M28 8h256M28 24h256M28 40h256M28 56h256M28 72h256M28 88h256M28 104h256M28 120h256M28 136h256M28 152h256M28 168h256M28 8v160M44 8v160M60 8v160M76 8v160M92 8v160M108 8v160M124 8v160M140 8v160M156 8v160M172 8v160M188 8v160M204 8v160M220 8v160M236 8v160M252 8v160M268 8v160M284 8v160"/><text class="paper__axis" text-anchor="end" x="22" y="172">20</text><text class="paper__axis" text-anchor="end" x="22" y="140">30</text><text class="paper__axis" text-anchor="end" x="22" y="108">40</text><text class="paper__axis" text-anchor="end" x="22" y="76">50</text><text class="paper__axis" text-anchor="end" x="22" y="44">60</text><text class="paper__axis" text-anchor="end" x="22" y="12">70</text><text class="paper__axis" text-anchor="middle" x="44" y="185">2019</text><text class="paper__axis" text-anchor="middle" x="268" y="185">2026</text><path class="paper__line" d="M44 126.5 L76 119.8 L108 114.4 L140 122.7 L172 123.1 L204 101.3 L236 101.6 L268 115.9"/><circle cx="44" cy="126.5" r="3.2"/><text class="paper__val" text-anchor="start" x="38" y="146.5">32.98</text><circle cx="76" cy="119.8" r="3.2"/><circle cx="108" cy="114.4" r="3.2"/><circle cx="140" cy="122.7" r="3.2"/><circle cx="172" cy="123.1" r="3.2"/><circle cx="204" cy="101.3" r="3.2"/><circle cx="236" cy="101.6" r="3.2"/><circle cx="268" cy="115.9" r="3.2"/><text class="paper__val" text-anchor="end" x="274" y="135.9">36.27</text></svg></span>
+        </span>
+      </a>
     </section>
 
-    <section class="container section" aria-labelledby="exams-title">
+    <section class="section" aria-labelledby="exams-title">
       <div class="section-head">
         <div>
           <h2 class="section-title" id="exams-title">Изпити</h2>
@@ -161,170 +169,206 @@
         </div>
       </div>
       <div class="home-exams">
-        <article class="card home-exam">
-          <a class="home-exam__main" href="4/">
-            <span class="home-exam__badge">4</span>
-            <span class="home-exam__head">
-              <span class="home-exam__title">НВО след 4 клас</span>
-              <span class="muted text-sm">2019-2026 · 852 училища през 2026</span>
-            </span>
-          </a>
-          <div class="home-exam__stats">
-            <div><span class="home-exam__label">БЕЛ 2026</span><span class="home-exam__value">75.45</span></div>
-            <div><span class="home-exam__label">МАТ 2026</span><span class="home-exam__value">62.00</span></div>
-            <svg class="home-exam__spark" viewBox="0 0 120 40" role="img" aria-label="Средният резултат по години (2019-2026)">
-              <path d="M4.0 4.0 L20.0 4.0 L36.0 10.5 L52.0 16.2 L68.0 16.2 L84.0 12.7 L100.0 15.9 L116.0 7.5" class="spark-b"/>
-              <path d="M4.0 8.2 L20.0 8.2 L36.0 27.3 L52.0 36.0 L68.0 25.1 L84.0 15.8 L100.0 18.2 L116.0 27.3" class="spark-m"/>
-            </svg>
+        <article class="home-exam">
+          <span class="home-exam__num" aria-hidden="true">4</span>
+          <div class="home-exam__head">
+            <h3 class="home-exam__title"><a href="4/">НВО след 4 клас</a></h3>
+            <span class="muted text-sm">2019-2026 · 852 училища през 2026</span>
           </div>
+          <div class="home-exam__stat"><span class="home-exam__label">БЕЛ 2026</span><span class="home-exam__value">75.45</span></div>
+          <div class="home-exam__stat"><span class="home-exam__label">МАТ 2026</span><span class="home-exam__value">62.00</span></div>
+          <svg class="home-exam__spark" viewBox="0 0 120 40" role="img" aria-label="Средният резултат по години (2019-2026)">
+            <path d="M4.0 4.0 L20.0 4.0 L36.0 10.5 L52.0 16.2 L68.0 16.2 L84.0 12.7 L100.0 15.9 L116.0 7.5" class="spark-b"/>
+            <path d="M4.0 8.2 L20.0 8.2 L36.0 27.3 L52.0 36.0 L68.0 25.1 L84.0 15.8 L100.0 18.2 L116.0 27.3" class="spark-m"/>
+          </svg>
           <p class="home-exam__note muted text-xs">Средно за училищата в страната (средно от 100 т.)</p>
-          <div class="cluster home-exam__links">
-            <a class="chip" href="4/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> Сравнете училища</a>
-            <a class="chip" href="4/2026/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> Класация 2026</a>
-            <a class="chip" href="stats/?grade=4"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg> Статистика</a>
+          <div class="home-exam__links">
+            <a href="4/">Сравнете училища</a>
+            <a href="4/2026/">Класация 2026</a>
+            <a href="stats/?grade=4">Статистика</a>
           </div>
         </article>
-        <article class="card home-exam">
-          <a class="home-exam__main" href="7/">
-            <span class="home-exam__badge">7</span>
-            <span class="home-exam__head">
-              <span class="home-exam__title">НВО след 7 клас</span>
-              <span class="muted text-sm">2019-2026 · 854 училища през 2026</span>
-            </span>
-          </a>
-          <div class="home-exam__stats">
-            <div><span class="home-exam__label">БЕЛ 2026</span><span class="home-exam__value">53.33</span></div>
-            <div><span class="home-exam__label">МАТ 2026</span><span class="home-exam__value">36.27</span></div>
-            <svg class="home-exam__spark" viewBox="0 0 120 40" role="img" aria-label="Средният резултат по години (2019-2026)">
-              <path d="M4.0 5.4 L20.0 9.2 L36.0 5.1 L52.0 6.2 L68.0 4.3 L84.0 5.7 L100.0 4.0 L116.0 5.2" class="spark-b"/>
-              <path d="M4.0 36.0 L20.0 32.8 L36.0 30.3 L52.0 34.2 L68.0 34.4 L84.0 24.1 L100.0 24.2 L116.0 31.0" class="spark-m"/>
-            </svg>
+        <article class="home-exam">
+          <span class="home-exam__num" aria-hidden="true">7</span>
+          <div class="home-exam__head">
+            <h3 class="home-exam__title"><a href="7/">НВО след 7 клас</a></h3>
+            <span class="muted text-sm">2019-2026 · 854 училища през 2026</span>
           </div>
+          <div class="home-exam__stat"><span class="home-exam__label">БЕЛ 2026</span><span class="home-exam__value">53.33</span></div>
+          <div class="home-exam__stat"><span class="home-exam__label">МАТ 2026</span><span class="home-exam__value">36.27</span></div>
+          <svg class="home-exam__spark" viewBox="0 0 120 40" role="img" aria-label="Средният резултат по години (2019-2026)">
+            <path d="M4.0 5.4 L20.0 9.2 L36.0 5.1 L52.0 6.2 L68.0 4.3 L84.0 5.7 L100.0 4.0 L116.0 5.2" class="spark-b"/>
+            <path d="M4.0 36.0 L20.0 32.8 L36.0 30.3 L52.0 34.2 L68.0 34.4 L84.0 24.1 L100.0 24.2 L116.0 31.0" class="spark-m"/>
+          </svg>
           <p class="home-exam__note muted text-xs">Средно за училищата в страната (средно от 100 т.)</p>
-          <div class="cluster home-exam__links">
-            <a class="chip" href="7/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> Сравнете училища</a>
-            <a class="chip" href="7/2026/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> Класация 2026</a>
-            <a class="chip" href="stats/?grade=7"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg> Статистика</a>
+          <div class="home-exam__links">
+            <a href="7/">Сравнете училища</a>
+            <a href="7/2026/">Класация 2026</a>
+            <a href="stats/?grade=7">Статистика</a>
           </div>
         </article>
-        <article class="card home-exam">
-          <a class="home-exam__main" href="10/">
-            <span class="home-exam__badge">10</span>
-            <span class="home-exam__head">
-              <span class="home-exam__title">НВО след 10 клас</span>
-              <span class="muted text-sm">2021-2026 · 818 училища през 2026</span>
-            </span>
-          </a>
-          <div class="home-exam__stats">
-            <div><span class="home-exam__label">БЕЛ 2026</span><span class="home-exam__value">40.25</span></div>
-            <div><span class="home-exam__label">МАТ 2026</span><span class="home-exam__value">26.15</span></div>
-            <svg class="home-exam__spark" viewBox="0 0 120 40" role="img" aria-label="Средният резултат по години (2021-2026)">
-              <path d="M4.0 11.8 L26.4 14.7 L48.8 4.7 L71.2 4.0 L93.6 7.0 L116.0 10.3" class="spark-b"/>
-              <path d="M4.0 36.0 L26.4 26.9 L48.8 27.9 L71.2 28.6 L93.6 25.3 L116.0 32.6" class="spark-m"/>
-            </svg>
+        <article class="home-exam">
+          <span class="home-exam__num" aria-hidden="true">10</span>
+          <div class="home-exam__head">
+            <h3 class="home-exam__title"><a href="10/">НВО след 10 клас</a></h3>
+            <span class="muted text-sm">2021-2026 · 818 училища през 2026</span>
           </div>
+          <div class="home-exam__stat"><span class="home-exam__label">БЕЛ 2026</span><span class="home-exam__value">40.25</span></div>
+          <div class="home-exam__stat"><span class="home-exam__label">МАТ 2026</span><span class="home-exam__value">26.15</span></div>
+          <svg class="home-exam__spark" viewBox="0 0 120 40" role="img" aria-label="Средният резултат по години (2021-2026)">
+            <path d="M4.0 11.8 L26.4 14.7 L48.8 4.7 L71.2 4.0 L93.6 7.0 L116.0 10.3" class="spark-b"/>
+            <path d="M4.0 36.0 L26.4 26.9 L48.8 27.9 L71.2 28.6 L93.6 25.3 L116.0 32.6" class="spark-m"/>
+          </svg>
           <p class="home-exam__note muted text-xs">Средно за училищата в страната (средно от 100 т.)</p>
-          <div class="cluster home-exam__links">
-            <a class="chip" href="10/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> Сравнете училища</a>
-            <a class="chip" href="10/2026/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> Класация 2026</a>
-            <a class="chip" href="stats/?grade=10"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg> Статистика</a>
+          <div class="home-exam__links">
+            <a href="10/">Сравнете училища</a>
+            <a href="10/2026/">Класация 2026</a>
+            <a href="stats/?grade=10">Статистика</a>
           </div>
         </article>
-        <article class="card home-exam">
-          <a class="home-exam__main" href="12/">
-            <span class="home-exam__badge">12</span>
-            <span class="home-exam__head">
-              <span class="home-exam__title">ДЗИ след 12 клас</span>
-              <span class="muted text-sm">2019-2026 · 801 училища през 2026</span>
-            </span>
-          </a>
-          <div class="home-exam__stats">
-            <div><span class="home-exam__label">БЕЛ 2026</span><span class="home-exam__value">3.97</span></div>
-            <div><span class="home-exam__label">ДЗИ-2 2026</span><span class="home-exam__value">4.51</span></div>
-            <svg class="home-exam__spark" viewBox="0 0 120 40" role="img" aria-label="Средният резултат по години (2019-2026)">
-              <path d="M4.0 23.6 L20.0 20.9 L36.0 22.5 L52.0 33.6 L68.0 36.0 L84.0 21.2 L100.0 24.3 L116.0 20.8" class="spark-b"/>
-              <path d="M4.0 20.7 L20.0 15.4 L36.0 14.8 L52.0 15.2 L68.0 13.6 L84.0 8.3 L100.0 4.7 L116.0 4.0" class="spark-m"/>
-            </svg>
+        <article class="home-exam">
+          <span class="home-exam__num" aria-hidden="true">12</span>
+          <div class="home-exam__head">
+            <h3 class="home-exam__title"><a href="12/">ДЗИ след 12 клас</a></h3>
+            <span class="muted text-sm">2019-2026 · 801 училища през 2026</span>
           </div>
+          <div class="home-exam__stat"><span class="home-exam__label">БЕЛ 2026</span><span class="home-exam__value">3.97</span></div>
+          <div class="home-exam__stat"><span class="home-exam__label">ДЗИ-2 2026</span><span class="home-exam__value">4.51</span></div>
+          <svg class="home-exam__spark" viewBox="0 0 120 40" role="img" aria-label="Средният резултат по години (2019-2026)">
+            <path d="M4.0 23.6 L20.0 20.9 L36.0 22.5 L52.0 33.6 L68.0 36.0 L84.0 21.2 L100.0 24.3 L116.0 20.8" class="spark-b"/>
+            <path d="M4.0 20.7 L20.0 15.4 L36.0 14.8 L52.0 15.2 L68.0 13.6 L84.0 8.3 L100.0 4.7 L116.0 4.0" class="spark-m"/>
+          </svg>
           <p class="home-exam__note muted text-xs">Средно за училищата в страната (средна оценка)</p>
-          <div class="cluster home-exam__links">
-            <a class="chip" href="12/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> Сравнете училища</a>
-            <a class="chip" href="12/2026/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> Класация 2026</a>
-            <a class="chip" href="stats/?grade=12"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg> Статистика</a>
+          <div class="home-exam__links">
+            <a href="12/">Сравнете училища</a>
+            <a href="12/2026/">Класация 2026</a>
+            <a href="stats/?grade=12">Статистика</a>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="container section">
-      <a class="card card-link home-balove" href="7/balove/">
-        <span class="home-balove__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
-        <span class="home-balove__text">
-          <span class="home-balove__title">Балове за прием след 7 клас</span>
-          <span class="muted">Минимални и максимални балове по паралелки и класирания - 132 града, 3818 паралелки.</span>
-        </span>
-        <span class="btn btn--primary home-balove__cta">Към баловете <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
-      </a>
+    <section class="section" aria-labelledby="top-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="top-title">Първите пет в страната - 2026</h2>
+          <p class="section-lead">По средната стойност на двата изпита</p>
+        </div>
+      </div>
+      <div class="home-top">
+        <div class="home-top__col">
+          <h3 class="home-top__title">НВО след 4 клас</h3>
+          <ol class="home-top__list" role="list">
+            <li><span class="home-top__rank">1</span><span class="home-top__name"><a href="school/2200024/">Наука за деца</a><span class="muted text-xs">София</span></span><span class="home-top__score">96.53</span></li>
+            <li><span class="home-top__rank">2</span><span class="home-top__name"><a href="school/2202537/">Св. София</a><span class="muted text-xs">София</span></span><span class="home-top__score">94.92</span></li>
+            <li><span class="home-top__rank">3</span><span class="home-top__name"><a href="school/2221621/">Питагор</a><span class="muted text-xs">София</span></span><span class="home-top__score">94.47</span></li>
+            <li><span class="home-top__rank">4</span><span class="home-top__name"><a href="school/2217722/">Томас Едисън</a><span class="muted text-xs">София</span></span><span class="home-top__score">94.09</span></li>
+            <li><span class="home-top__rank">5</span><span class="home-top__name"><a href="school/2400146/">НУ Димитър Благоев</a><span class="muted text-xs">Стара Загора</span></span><span class="home-top__score">92.99</span></li>
+          </ol>
+          <a class="home-more" href="4/2026/">Цялата класация</a>
+        </div>
+        <div class="home-top__col">
+          <h3 class="home-top__title">НВО след 7 клас</h3>
+          <ol class="home-top__list" role="list">
+            <li><span class="home-top__rank">1</span><span class="home-top__name"><a href="school/2216306/">СМГ</a><span class="muted text-xs">София</span></span><span class="home-top__score">96.14</span></li>
+            <li><span class="home-top__rank">2</span><span class="home-top__name"><a href="school/400046/">МГ Петър Берон</a><span class="muted text-xs">Варна</span></span><span class="home-top__score">94.26</span></li>
+            <li><span class="home-top__rank">3</span><span class="home-top__name"><a href="school/2211304/">НПМГ</a><span class="muted text-xs">София</span></span><span class="home-top__score">93.64</span></li>
+            <li><span class="home-top__rank">4</span><span class="home-top__name"><a href="school/2200024/">Наука за деца</a><span class="muted text-xs">София</span></span><span class="home-top__score">93.57</span></li>
+            <li><span class="home-top__rank">5</span><span class="home-top__name"><a href="school/2202537/">Св. София</a><span class="muted text-xs">София</span></span><span class="home-top__score">93.53</span></li>
+          </ol>
+          <a class="home-more" href="7/2026/">Цялата класация</a>
+        </div>
+        <div class="home-top__col">
+          <h3 class="home-top__title">НВО след 10 клас</h3>
+          <ol class="home-top__list" role="list">
+            <li><span class="home-top__rank">1</span><span class="home-top__name"><a href="school/2216306/">СМГ</a><span class="muted text-xs">София</span></span><span class="home-top__score">81.77</span></li>
+            <li><span class="home-top__rank">2</span><span class="home-top__name"><a href="school/2213507/">Американски колеж</a><span class="muted text-xs">София</span></span><span class="home-top__score">79.85</span></li>
+            <li><span class="home-top__rank">3</span><span class="home-top__name"><a href="school/2221563/">ПЧМГ</a><span class="muted text-xs">София</span></span><span class="home-top__score">78.94</span></li>
+            <li><span class="home-top__rank">4</span><span class="home-top__name"><a href="school/2200024/">Наука за деца</a><span class="muted text-xs">София</span></span><span class="home-top__score">78.66</span></li>
+            <li><span class="home-top__rank">5</span><span class="home-top__name"><a href="school/200239/">ППМГ</a><span class="muted text-xs">Бургас</span></span><span class="home-top__score">77.41</span></li>
+          </ol>
+          <a class="home-more" href="10/2026/">Цялата класация</a>
+        </div>
+        <div class="home-top__col">
+          <h3 class="home-top__title">ДЗИ след 12 клас</h3>
+          <ol class="home-top__list" role="list">
+            <li><span class="home-top__rank">1</span><span class="home-top__name"><a href="school/2204091/">91 НЕГ</a><span class="muted text-xs">София</span></span><span class="home-top__score">5.84</span></li>
+            <li><span class="home-top__rank">2</span><span class="home-top__name"><a href="school/2216306/">СМГ</a><span class="muted text-xs">София</span></span><span class="home-top__score">5.76</span></li>
+            <li><span class="home-top__rank">3</span><span class="home-top__name"><a href="school/200237/">НЕГ Гьоте</a><span class="muted text-xs">Бургас</span></span><span class="home-top__score">5.69</span></li>
+            <li><span class="home-top__rank">4</span><span class="home-top__name"><a href="school/2221563/">ПЧМГ</a><span class="muted text-xs">София</span></span><span class="home-top__score">5.68</span></li>
+            <li><span class="home-top__rank">5</span><span class="home-top__name"><a href="school/2213507/">Американски колеж</a><span class="muted text-xs">София</span></span><span class="home-top__score">5.66</span></li>
+          </ol>
+          <a class="home-more" href="12/2026/">Цялата класация</a>
+        </div>
+      </div>
     </section>
 
-    <section class="container section" aria-labelledby="blog-title">
+    <section class="section" aria-labelledby="balove-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="balove-title">Балове за прием след 7 клас</h2>
+          <p class="section-lead">Минимални и максимални балове по паралелки и класирания - 132 града, 3818 паралелки.</p>
+        </div>
+        <a class="btn btn--primary" href="7/balove/">Към баловете</a>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="blog-title">
       <div class="section-head">
         <div>
           <h2 class="section-title" id="blog-title">Последно от блога</h2>
           <p class="section-lead">Анализи на тенденциите, които не се виждат зад таблиците.</p>
         </div>
-        <a class="btn btn--ghost" href="blog/">Всички статии <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        <a class="home-more" href="blog/">Всички статии</a>
       </div>
       <div class="home-posts">
-        <a class="post-card" href="blog/letvata-pada-no-ne-za-vsichki-2026/">
-          <div class="post-card-meta">
-            <time class="post-card-date" datetime="2026-08-07">7 август 2026</time>
-            <span class="post-tag">Класирания · 7 клас</span>
+        <article class="home-post">
+          <p class="home-post__meta"><time datetime="2026-08-07">7 август 2026</time><span>Класирания · 7 клас</span></p>
+          <div>
+            <h3 class="home-post__title"><a href="blog/letvata-pada-no-ne-za-vsichki-2026/">Летвата пада, но не за всички</a></h3>
+            <p class="home-post__excerpt">Данните от четирите класирания в София показват за кого реално се изплаща търпението. Докато в елитните гимназии летвата пада с едва 5 точки, в средния ешелон сривът достига 36. Разберете каква е механиката зад тази драстична разлика.</p>
           </div>
-          <h3 class="post-card-title">Летвата пада, но не за всички</h3>
-          <p class="post-card-excerpt">Данните от четирите класирания в София показват за кого реално се изплаща търпението. Докато в елитните гимназии летвата пада с едва 5 точки, в средния ешелон сривът достига 36. Разберете каква е механиката зад тази драстична разлика.</p>
-        </a>
-        <a class="post-card" href="blog/priem-2026-osem-grada/">
-          <div class="post-card-meta">
-            <time class="post-card-date" datetime="2026-07-31">31 юли 2026</time>
-            <span class="post-tag">Прием · 7 клас</span>
+        </article>
+        <article class="home-post">
+          <p class="home-post__meta"><time datetime="2026-07-31">31 юли 2026</time><span>Прием · 7 клас</span></p>
+          <div>
+            <h3 class="home-post__title"><a href="blog/priem-2026-osem-grada/">Прием 2026 в осем града</a></h3>
+            <p class="home-post__excerpt">Равносметката след трето класиране: защо половината паралелки вече не могат да се сравняват с миналогодишните, колко от спада в баловете се дължи на трудната математика и защо този път чакането определено си заслужаваше.</p>
           </div>
-          <h3 class="post-card-title">Прием 2026 в осем града</h3>
-          <p class="post-card-excerpt">Равносметката след трето класиране: защо половината паралелки вече не могат да се сравняват с миналогодишните, колко от спада в баловете се дължи на трудната математика и защо този път чакането определено си заслужаваше.</p>
-        </a>
-        <a class="post-card" href="blog/pleven-gimnazii-2026/">
-          <div class="post-card-meta">
-            <time class="post-card-date" datetime="2026-07-22">22 юли 2026</time>
-            <span class="post-tag">Град по град · 7 клас</span>
+        </article>
+        <article class="home-post">
+          <p class="home-post__meta"><time datetime="2026-07-22">22 юли 2026</time><span>Град по град · 7 клас</span></p>
+          <div>
+            <h3 class="home-post__title"><a href="blog/pleven-gimnazii-2026/">Трите гимназии на Плевен</a></h3>
+            <p class="home-post__excerpt">Личен поглед към приема след 7. клас в родния ми град: защо целият град се крепи на едно училище, защо в Математическата гимназия профилът по математика е най-лесен за влизане и как в елитните класове до отличника седи дете, прието на косъм.</p>
           </div>
-          <h3 class="post-card-title">Трите гимназии на Плевен</h3>
-          <p class="post-card-excerpt">Личен поглед към приема след 7. клас в родния ми град: защо целият град се крепи на едно училище, защо в Математическата гимназия профилът по математика е най-лесен за влизане и как в елитните класове до отличника седи дете, прието на косъм.</p>
-        </a>
+        </article>
       </div>
     </section>
 
-    <section class="container section" aria-labelledby="tools-title">
+    <section class="section" aria-labelledby="tools-title">
       <div class="section-head">
         <div>
           <h2 class="section-title" id="tools-title">Данни и инструменти</h2>
           <p class="section-lead">Всичко е отворено - ползвайте данните свободно.</p>
         </div>
       </div>
-      <div class="grid-auto home-tools" style="--grid-min: 220px">
-        <a class="card card-link card--pad home-tool" href="stats/"><span class="home-tool__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span><strong>Обобщена статистика</strong><span class="muted text-sm">31 анализа на тенденциите по класове и години</span></a>
-        <a class="card card-link card--pad home-tool" href="api/v1/"><span class="home-tool__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span><strong>JSON API</strong><span class="muted text-sm">Резултати, класации и училища в машинно четим вид</span></a>
-        <a class="card card-link card--pad home-tool" href="embed/"><span class="home-tool__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></span><strong>Вграждане</strong><span class="muted text-sm">Интерактивни графики за вашия сайт</span></a>
-        <a class="card card-link card--pad home-tool" href="https://www.kaggle.com/datasets/johnddavidson/bulgarian-school-exam-results-20182025" target="_blank" rel="noopener noreferrer"><span class="home-tool__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span><strong>Kaggle</strong><span class="muted text-sm">CSV набор от данни и анализ в notebook</span></a>
-        <a class="card card-link card--pad home-tool" href="za-proekta/"><span class="home-tool__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><strong>За проекта</strong><span class="muted text-sm">Методология, източници, контакти и подкрепа</span></a>
-      </div>
+      <ul class="home-tools" role="list">
+        <li><a href="stats/">Обобщена статистика</a><span>31 анализа на тенденциите по класове и години</span></li>
+        <li><a href="api/v1/">JSON API</a><span>Резултати, класации и училища в машинно четим вид</span></li>
+        <li><a href="embed/">Вграждане</a><span>Интерактивни графики за вашия сайт</span></li>
+        <li><a href="https://www.kaggle.com/datasets/johnddavidson/bulgarian-school-exam-results-20182025" target="_blank" rel="noopener noreferrer">Kaggle</a><span>CSV набор от данни и анализ в notebook</span></li>
+        <li><a href="za-proekta/">За проекта</a><span>Методология, източници, контакти и подкрепа</span></li>
+      </ul>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container container--wide site-footer__grid">
       <div class="site-footer__about">
         <a class="brand" href="./">
-          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
           <span>НВО <span class="brand__and">и</span> ДЗИ</span>
         </a>
         <p>Резултатите от НВО и ДЗИ за всички училища в България - графики, класации и статистики по отворените данни на МОН.</p>

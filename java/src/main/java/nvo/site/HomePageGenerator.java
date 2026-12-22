@@ -48,6 +48,8 @@ public final class HomePageGenerator {
             exams.add(exam(docs, grade));
         }
         ctx.put("exams", exams);
+        // Листът до търсачката: средните за НВО след 7 клас - БЕЛ на широки редове, МАТ на квадратчета.
+        ctx.put("paper", exams.get(1).get("paper"));
         // "2019-2026" над заглавието - от най-ранната показвана до най-късната година.
         int from = exams.stream().mapToInt(x -> (int) x.get("displayFrom")).min().orElse(FIRST_YEAR);
         int to = exams.stream().mapToInt(x -> (int) x.get("latestYear")).max().orElse(FIRST_YEAR);
@@ -124,6 +126,10 @@ public final class HomePageGenerator {
         e.put("spark", sparkline(avgB, avgM, from, years - 1));
         e.put("range", displayFrom + "-" + latestYear);
         e.put("displayFrom", displayFrom);
+        e.put("top", top(docs, grade, latestYear, root.getAsJsonObject("si")));
+        if (!dzi) {
+            e.put("paper", paper(avgB, avgM, from, years - 1));
+        }
         return e;
     }
 
@@ -132,6 +138,97 @@ public final class HomePageGenerator {
             return null;
         }
         return arr.get(i).getAsDouble();
+    }
+
+    /** Първите пет от националната класация (същият файл, от който е страницата /{клас}/{година}/). */
+    private static List<Map<String, Object>> top(Path docs, String grade, int year, JsonObject si) throws IOException {
+        Map<String, String> cityNames = new HashMap<>();
+        for (Map.Entry<String, JsonElement> c : si.entrySet()) {
+            cityNames.put(c.getValue().getAsJsonObject().get("h").getAsString(), c.getKey());
+        }
+        JsonArray schools = JsonParser.parseString(Files.readString(
+                docs.resolve("api/v1/rankings/" + grade + "/" + year + ".json"), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonArray("schools");
+        List<Map<String, Object>> list = new ArrayList<>();
+        for (int i = 0; i < Math.min(5, schools.size()); i++) {
+            JsonObject o = schools.get(i).getAsJsonObject();
+            List<String> cities = new ArrayList<>();
+            for (JsonElement c : o.getAsJsonArray("cities")) {
+                cities.add(cityNames.getOrDefault(c.getAsString(), c.getAsString()));
+            }
+            Map<String, Object> m = new HashMap<>();
+            m.put("rank", o.get("rank").getAsInt());
+            m.put("code", o.get("code").getAsString());
+            m.put("name", o.get("shortName").getAsString());
+            m.put("city", String.join(", ", cities));
+            m.put("score", String.format(Locale.ROOT, "%.2f", o.get("score").getAsDouble()));
+            list.add(m);
+        }
+        return list;
+    }
+
+    /** Двата листа с обща скала: редове през 10 точки за БЕЛ, квадратчета от 5 точки × половин година за МАТ. */
+    private static Map<String, Object> paper(double[] b, double[] m, int from, int to) {
+        double min = Double.MAX_VALUE;
+        double max = 0;
+        for (int i = from; i <= to; i++) {
+            min = Math.min(min, Math.min(b[i], m[i]));
+            max = Math.max(max, Math.max(b[i], m[i]));
+        }
+        int lo = Math.max(0, (int) Math.floor(min / 10) * 10 - 10);
+        int hi = Math.min(100, (int) Math.ceil(max / 10) * 10 + 10);
+        Map<String, Object> p = new HashMap<>();
+        p.put("b", sheet(b, from, to, lo, hi, false));
+        p.put("m", sheet(m, from, to, lo, hi, true));
+        return p;
+    }
+
+    private static String sheet(double[] v, int from, int to, int lo, int hi, boolean squares) {
+        final int cell = 16;
+        final int left = 28;
+        final int top = 8;
+        int n = to - from;
+        int width = (2 * n + 2) * cell;
+        int height = (hi - lo) / 5 * cell;
+        StringBuilder grid = new StringBuilder();
+        for (int y = 0; y <= height; y += squares ? cell : 2 * cell) {
+            grid.append("M").append(left).append(' ').append(top + y).append("h").append(width);
+        }
+        if (squares) {
+            for (int x = 0; x <= width; x += cell) {
+                grid.append("M").append(left + x).append(' ').append(top).append("v").append(height);
+            }
+        }
+        StringBuilder line = new StringBuilder();
+        StringBuilder dots = new StringBuilder();
+        StringBuilder label = new StringBuilder();
+        for (int i = from; i <= to; i++) {
+            int x = left + cell + (i - from) * 2 * cell;
+            double y = top + height - (v[i] - lo) / (hi - lo) * height;
+            line.append(i == from ? "M" : " L").append(x).append(' ').append(String.format(Locale.ROOT, "%.1f", y));
+            dots.append("<circle cx=\"").append(x).append("\" cy=\"").append(String.format(Locale.ROOT, "%.1f", y)).append("\" r=\"3.2\"/>");
+            label.append(i == from ? "" : ", ").append(FIRST_YEAR + i).append(": ").append(String.format(Locale.ROOT, "%.2f", v[i]));
+            if (i == from || i == to) {
+                // Числото е от страната, обратна на съседната точка - за да не застъпва линията.
+                double next = i == from ? v[i + 1] : v[i - 1];
+                double ty = next > v[i] ? y + 20 : y - 10;
+                dots.append("<text class=\"paper__val\" text-anchor=\"").append(i == from ? "start" : "end").append("\" x=\"")
+                        .append(i == from ? x - 6 : x + 6).append("\" y=\"").append(String.format(Locale.ROOT, "%.1f", ty)).append("\">")
+                        .append(String.format(Locale.ROOT, "%.2f", v[i])).append("</text>");
+            }
+        }
+        StringBuilder axis = new StringBuilder();
+        for (int t = lo; t <= hi; t += 10) {
+            axis.append("<text class=\"paper__axis\" text-anchor=\"end\" x=\"").append(left - 6).append("\" y=\"")
+                    .append(top + height - (t - lo) / 5 * cell + 4).append("\">").append(t).append("</text>");
+        }
+        for (int i : new int[]{from, to}) {
+            axis.append("<text class=\"paper__axis\" text-anchor=\"middle\" x=\"").append(left + cell + (i - from) * 2 * cell)
+                    .append("\" y=\"").append(top + height + 17).append("\">").append(FIRST_YEAR + i).append("</text>");
+        }
+        return "<svg class=\"paper paper--" + (squares ? "m" : "b") + "\" viewBox=\"0 0 " + (left + width + 2) + " " + (top + height + 24)
+                + "\" role=\"img\" aria-label=\"" + label + "\"><path class=\"paper__grid\" d=\"" + grid + "\"/>" + axis
+                + "<path class=\"paper__line\" d=\"" + line + "\"/>" + dots + "</svg>";
     }
 
     /** Две линии (БЕЛ и МАТ) като SVG пътища в кутия 120×40. */

@@ -42,7 +42,6 @@
 
     <header class="card school-hero">
       <div class="school-hero__main">
-        <span class="school-hero__icon">{{#icon}}school{{/icon}}</span>
         <div class="school-hero__text">
           <h1 class="school-hero__title">{{fullName}}</h1>
 {{#officialName}}
@@ -74,10 +73,10 @@
       </div>
       <div class="cluster school-hero__actions">
 {{#website}}
-        <a class="btn" href="{{website}}" target="_blank" rel="noopener noreferrer">{{#icon}}globe{{/icon}} Уебсайт</a>
+        <a class="btn" href="{{website}}" target="_blank" rel="noopener noreferrer">Уебсайт</a>
 {{/website}}
 {{#baloveHref}}
-        <a class="btn" href="{{baloveHref}}" title="Минимални и максимални балове за прием след 7 клас по паралелки">{{#icon}}target{{/icon}} <span class="chip__long">Балове след 7 клас</span><span class="chip__short">Балове</span></a>
+        <a class="btn" href="{{baloveHref}}" title="Минимални и максимални балове за прием след 7 клас по паралелки"><span class="chip__long">Балове след 7 клас</span><span class="chip__short">Балове</span></a>
 {{/baloveHref}}
 {{^noData}}
         <button type="button" class="btn btn--primary" id="school-pdf">{{#icon}}download{{/icon}} Изтеглете PDF</button>
@@ -98,11 +97,14 @@
 {{#sections}}
     <section class="card school-grade" id="grade-{{grade}}" aria-labelledby="grade-{{grade}}-title">
       <div class="card__head">
-        <div>
-          <h2 class="card__title" id="grade-{{grade}}-title">{{heading}}</h2>
-          <p class="muted text-sm">{{fullName}}{{#cityName}} ({{cityName}}){{/cityName}}</p>
+        <div class="school-grade__title">
+          <span class="field-num" aria-hidden="true">{{grade}}</span>
+          <div>
+            <h2 class="card__title" id="grade-{{grade}}-title">{{heading}}</h2>
+            <p class="muted text-sm">{{fullName}}{{#cityName}} ({{cityName}}){{/cityName}}</p>
+          </div>
         </div>
-        <a class="btn btn--sm btn--soft" href="../../{{grade}}/?school={{schoolCode}}">{{#icon}}chart{{/icon}} Сравнете с други училища</a>
+        <a class="btn btn--sm" href="../../{{grade}}/?school={{schoolCode}}">Сравнете с други училища</a>
       </div>
       <div class="card__body school-grade__body">
         <div class="kpis">

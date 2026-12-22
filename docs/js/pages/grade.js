@@ -334,7 +334,8 @@ function renderCharts() {
       height: chartHeight(),
       min: model.cfg.chartFloor,
       max: model.cfg.chartCeiling,
-      categories
+      categories,
+      paper: subj === 'm' ? 'squares' : 'lines'
     });
     options.tooltip.formatter = tooltipFormatter(subj);
     options.series = series.map((x) => {

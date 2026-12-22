@@ -9,11 +9,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; font-src 'self'; frame-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0e16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16211d" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="../../images/favicon-7.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../../images/favicon-7.png">
-  <link rel="preload" href="../../fonts/inter/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/sofia-sans/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/site.css">
   <script src="../../js/theme.js"></script>
   <script type="module" src="../../js/site.js"></script>
@@ -48,7 +48,7 @@
   <header class="site-header">
     <div class="container container--wide site-header__inner">
       <a class="brand" href="../../" aria-label="НВО и ДЗИ - начало">
-        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
         <span>НВО <span class="brand__and">и</span> ДЗИ</span>
       </a>
       <nav class="site-nav" aria-label="Основна навигация">
@@ -130,14 +130,17 @@
       </ol>
     </nav>
 
-    <header class="page-head">
-      <p class="page-head__eyebrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> НВО след 7 клас · Костандово</p>
-      <h1 class="page-head__title">Костандово - НВО 7 клас</h1>
-      <h2 class="landing__subtitle">Класация 2026 г.</h2>
+    <header class="page-head page-head--num">
+      <span class="page-head__num" aria-hidden="true">7</span>
+      <div>
+        <p class="page-head__eyebrow">НВО след 7 клас · Костандово</p>
+        <h1 class="page-head__title">Костандово - НВО 7 клас</h1>
+        <h2 class="landing__subtitle">Класация 2026 г.</h2>
+      </div>
       <p class="page-head__lead">Подредбата е по средна стойност на БЕЛ и МАТ, изчислена като (БЕЛ + МАТ) / 2. Включени са само училища с налични резултати и по двата предмета.</p>
       <div class="page-head__actions cluster">
-        <a class="btn btn--primary" href="../#kostandovo"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg> <span class="chip__long">Сравнете в графиката</span><span class="chip__short">Сравнете</span></a>
-        <a class="btn" href="../2026/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> <span class="chip__long">Национална класация 2026</span><span class="chip__short">Класация<span class="page-head__year"> 2026</span></span></a>
+        <a class="btn btn--primary" href="../#kostandovo"><span class="chip__long">Сравнете в графиката</span><span class="chip__short">Сравнете</span></a>
+        <a class="btn" href="../2026/"><span class="chip__long">Национална класация 2026</span><span class="chip__short">Класация<span class="page-head__year"> 2026</span></span></a>
       </div>
     </header>
 
@@ -176,7 +179,7 @@
     <div class="container container--wide site-footer__grid">
       <div class="site-footer__about">
         <a class="brand" href="../../">
-          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
           <span>НВО <span class="brand__and">и</span> ДЗИ</span>
         </a>
         <p>Резултатите от НВО и ДЗИ за всички училища в България - графики, класации и статистики по отворените данни на МОН.</p>

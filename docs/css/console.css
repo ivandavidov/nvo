@@ -3,14 +3,14 @@
 
 :root {
   color-scheme: dark;
-  --term-bg: #0a0e16;
-  --term-fg: #d6dde6;
+  --term-bg: #16211d;
+  --term-fg: #f1f4ee;
   --term-muted: #8b949e;
   --term-cursor: #e6edf3;
   --term-sel: rgba(121, 192, 255, 0.3);
-  --term-bar: #111723;
-  --term-key: #182030;
-  --term-border: #263042;
+  --term-bar: #1e2c27;
+  --term-key: #2a3b35;
+  --term-border: #33473f;
   --term-match: rgba(227, 179, 65, 0.3);
   --a0: #3b4252;
   --a1: #ff7b72;
@@ -35,14 +35,14 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --term-bg: #f5f7fb;
+  --term-bg: #fdfdfc;
   --term-fg: #1f2328;
   --term-muted: #59636e;
   --term-cursor: #1f2328;
   --term-sel: rgba(9, 105, 218, 0.22);
-  --term-bar: #e8ecf2;
+  --term-bar: #f1f4fa;
   --term-key: #ffffff;
-  --term-border: #d0d7de;
+  --term-border: #cfd9ec;
   --term-match: rgba(212, 167, 44, 0.32);
   --a0: #24292f;
   --a1: #cf222e;

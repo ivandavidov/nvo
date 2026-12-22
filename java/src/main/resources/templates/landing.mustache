@@ -33,22 +33,25 @@
       </ol>
     </nav>
 
-    <header class="page-head">
-      <p class="page-head__eyebrow">{{#icon}}trophy{{/icon}} {{eyebrow}}</p>
-      <h1 class="page-head__title">{{h1}}</h1>
-      <h2 class="landing__subtitle">{{h2}}</h2>
+    <header class="page-head page-head--num">
+      <span class="page-head__num" aria-hidden="true">{{grade}}</span>
+      <div>
+        <p class="page-head__eyebrow">{{eyebrow}}</p>
+        <h1 class="page-head__title">{{h1}}</h1>
+        <h2 class="landing__subtitle">{{h2}}</h2>
+      </div>
       <p class="page-head__lead">{{methodology}}</p>
       <div class="page-head__actions cluster">
 {{#isCity}}
-        <a class="btn btn--primary" href="../#{{citySlug}}">{{#icon}}chart{{/icon}} <span class="chip__long">Сравнете в графиката</span><span class="chip__short">Сравнете</span></a>
-        <a class="btn" href="../{{year}}/">{{#icon}}trophy{{/icon}} <span class="chip__long">Национална класация {{year}}</span><span class="chip__short">Класация<span class="page-head__year"> {{year}}</span></span></a>
+        <a class="btn btn--primary" href="../#{{citySlug}}"><span class="chip__long">Сравнете в графиката</span><span class="chip__short">Сравнете</span></a>
+        <a class="btn" href="../{{year}}/"><span class="chip__long">Национална класация {{year}}</span><span class="chip__short">Класация<span class="page-head__year"> {{year}}</span></span></a>
 {{#hasBalove}}
-        <a class="btn" href="../balove/{{citySlug}}/">{{#icon}}target{{/icon}} <span class="chip__long">Балове {{inCity}}</span><span class="chip__short">Балове</span></a>
+        <a class="btn" href="../balove/{{citySlug}}/"><span class="chip__long">Балове {{inCity}}</span><span class="chip__short">Балове</span></a>
 {{/hasBalove}}
 {{/isCity}}
 {{#isYear}}
-        <a class="btn btn--primary" href="../">{{#icon}}chart{{/icon}} <span class="chip__long">Сравнете училищата</span><span class="chip__short">Сравнете</span></a>
-        <a class="btn" href="../../stats/?grade={{grade}}">{{#icon}}pie{{/icon}} <span class="chip__long">Статистика за {{grade}} клас</span><span class="chip__short">Статистика</span></a>
+        <a class="btn btn--primary" href="../"><span class="chip__long">Сравнете училищата</span><span class="chip__short">Сравнете</span></a>
+        <a class="btn" href="../../stats/?grade={{grade}}"><span class="chip__long">Статистика за {{grade}} клас</span><span class="chip__short">Статистика</span></a>
 {{/isYear}}
       </div>
     </header>

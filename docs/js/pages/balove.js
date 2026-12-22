@@ -267,7 +267,7 @@ function renderDetailTable(d) {
 }
 
 function chartBase(title, categories, type) {
-  const options = lineOptions({ height: 290, categories });
+  const options = lineOptions({ height: 290, categories, paper: 'squares' });
   options.chart.type = type;
   options.title = { text: title, align: 'left', style: { color: token('--text-2', '#3a465c'), fontSize: '13px', fontWeight: '650' } };
   options.legend = { enabled: true, align: 'left', itemStyle: { color: token('--text-2', '#3a465c'), fontWeight: '600', fontSize: '12px' } };
@@ -276,7 +276,7 @@ function chartBase(title, categories, type) {
   options.yAxis.endOnTick = false;
   options.tooltip.useHTML = false;
   options.tooltip.formatter = undefined;
-  options.plotOptions.column = { borderRadius: 4, borderWidth: 0, groupPadding: 0.18 };
+  options.plotOptions.column = { borderRadius: 0, borderWidth: 0, groupPadding: 0.18 };
   if (state.bal !== null) {
     // "Моят бал" - пунктирна линия; оста винаги я побира (и когато балът е над или под всички).
     options.yAxis.plotLines = [balPlotLine()];

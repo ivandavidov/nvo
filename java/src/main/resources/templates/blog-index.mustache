@@ -23,13 +23,12 @@
 <body>
 {{{header}}}
 
-  <main id="main" class="container page">
-    <section class="blog-home">
+  <main id="main" class="container page sheet blog-home">
       <nav class="breadcrumbs" aria-label="Път">
         <ol><li><a href="../">Начало</a></li><li><span aria-current="page">Блог</span></li></ol>
       </nav>
       <header class="page-head">
-        <p class="page-head__eyebrow">{{#icon}}news{{/icon}} {{count}} статии</p>
+        <p class="page-head__eyebrow">{{count}} статии</p>
         <h1 class="page-head__title">Блог</h1>
         <p class="page-head__lead">Анализи и наблюдения върху резултатите от НВО и ДЗИ, базирани на отворените данни на МОН. Разглеждаме тенденциите, класациите и сравненията между училищата, които не се виждат на пръв поглед зад сухите таблици.</p>
       </header>
@@ -39,7 +38,7 @@
         <a class="post-card" href="{{slug}}/">
           <div class="post-card-meta">
             <time class="post-card-date" datetime="{{date}}">{{dateLabel}}</time>
-            <span class="post-tag">{{tag}}</span>
+            <span>{{tag}}</span>
           </div>
           <h2 class="post-card-title">{{title}}</h2>
           <p class="post-card-excerpt">{{excerpt}}</p>
@@ -51,7 +50,6 @@
 {{/posts}}
       </div>
       <p class="muted">Следват още анализи - за НВО на национално ниво, избора на гимназия и други теми.</p>
-    </section>
   </main>
 
 {{{footer}}}

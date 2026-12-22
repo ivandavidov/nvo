@@ -56,7 +56,7 @@ function render() {
       container.closest('.chart-frame').hidden = true;
       return;
     }
-    const options = lineOptions({ height: 320, min: meta.floor, max: meta.ceiling, categories: s.categories });
+    const options = lineOptions({ height: 320, min: meta.floor, max: meta.ceiling, categories: s.categories, paper: 'squares' });
     options.xAxis.min = s.first;
     options.xAxis.max = s.last;
     options.xAxis.startOnTick = false;

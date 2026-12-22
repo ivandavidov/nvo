@@ -68,7 +68,7 @@ function render() {
       return;
     }
     const { categories, series } = chartSeries(model, selection, subj, cities);
-    const options = lineOptions({ height: chartHeight(), min: model.cfg.chartFloor, max: model.cfg.chartCeiling, categories });
+    const options = lineOptions({ height: chartHeight(), min: model.cfg.chartFloor, max: model.cfg.chartCeiling, categories, paper: subj === 'm' ? 'squares' : 'lines' });
     options.legend = {
       enabled: true,
       align: 'left',

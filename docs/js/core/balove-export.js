@@ -3,7 +3,8 @@
 // Дупките: година без данни за града я няма в doc.years; coverage.{год}.rankings казва кои
 // класирания имат данни; null за класиране = няма данни; полът е null, когато липсва.
 import { MAX_YEARS } from './config.js';
-import { ensurePdfLibs, newDoc, addPageFooters, PDF_FONT, PDF_MARGIN } from './pdf.js';
+import { ensurePdfLibs, newDoc, addPageFooters, sectionHead, tableStyle } from './pdf.js';
+import { C, pt } from './pdf-theme.js';
 import { download } from '../ui/dom.js';
 import { menuButtonOf } from '../ui/export-menu.js';
 import { schoolType, typeKeyFromApi } from './school-types.js';
@@ -83,33 +84,27 @@ function addCity(doc, cityDoc, allYears) {
   const shown = (allYears && allYears.length ? allYears : cityDoc.years).slice(-MAX_YEARS);
   const years = cityDoc.years.filter((y) => shown.includes(y));
   const span = shown.length > 1 ? shown[0] + '-' + shown[shown.length - 1] : String(shown[0]);
-  doc.setFontSize(14);
-  doc.text('Балове след 7 клас - ' + cityDoc.city.name, PDF_MARGIN, 34);
-  doc.setFontSize(8.5);
-  doc.setTextColor(100);
-  doc.text('Минимален и максимален бал на приетите по паралелки и класирания · ' + span
-    + ' · източник: РУО · разбивката по пол е в CSV и JSON', PDF_MARGIN, 50);
-  doc.setTextColor(0);
+  const title = 'Балове след 7 клас - ' + cityDoc.city.name;
+  const startY = sectionHead(doc, 7, title, ['Минимален и максимален бал на приетите по паралелки и класирания · ' + span
+    + ' · източник: РУО · разбивката по пол е в CSV и JSON']);
+  const base = tableStyle(title);
 
   // Налични данни: кои класирания имат данни за всяка година и има ли разбивка по пол.
-  doc.autoTable({
+  doc.autoTable(Object.assign({}, base, {
     head: [['Налични данни', ...RANKS.map((r) => r + ' класиране'), 'Разбивка по пол']],
     body: shown.map((y) => {
       const c = cityDoc.coverage[y];
       return c
         ? [String(y), ...[1, 2, 3, 4].map((k) => (c.rankings.includes(k) ? 'да' : '-')), c.gender ? 'да' : 'не']
-        : [String(y), { content: 'няма данни за годината', colSpan: 5, styles: { textColor: 120 } }];
+        : [String(y), { content: 'няма данни за годината', colSpan: 5, styles: { textColor: C.muted } }];
     }),
-    startY: 60,
-    margin: { left: PDF_MARGIN, right: PDF_MARGIN },
+    startY,
     tableWidth: 'wrap',
-    theme: 'grid',
-    styles: { font: PDF_FONT, fontSize: 8, cellPadding: 3, halign: 'center' },
-    headStyles: { font: PDF_FONT, fillColor: [230, 230, 230], textColor: 20 }
-  });
+    styles: Object.assign({}, base.styles, { halign: 'center' })
+  }));
 
   const head = [
-    [{ content: 'Паралелка', rowSpan: 2 }, { content: 'Година', rowSpan: 2 },
+    [{ content: 'Паралелка', rowSpan: 2, styles: { halign: 'left' } }, { content: 'Година', rowSpan: 2 },
       ...RANKS.map((r) => ({ content: r + ' класиране', colSpan: 2 }))],
     RANKS.flatMap(() => ['мин', 'макс'])
   ];
@@ -129,21 +124,35 @@ function addCity(doc, cityDoc, allYears) {
     });
     if (rows.length) {
       body.push([{ content: s.fullName + (typeOf(s) ? ' (' + typeOf(s).lower + ')' : ''), colSpan: 10,
-        styles: { fillColor: [238, 241, 250], textColor: 20, halign: 'left' } }]);
+        styles: { fillColor: C.primarySoft, fontStyle: 'bold', halign: 'left', lineColor: C.ink, lineWidth: { top: 0.6 } } }]);
       body.push(...rows);
     }
   });
-  doc.autoTable({
+  doc.autoTable(Object.assign({}, base, {
     head,
     body,
     startY: doc.lastAutoTable.finalY + 14,
-    margin: { left: PDF_MARGIN, right: PDF_MARGIN },
-    theme: 'grid',
-    styles: { font: PDF_FONT, fontSize: 7.5, cellPadding: 2.5, overflow: 'linebreak' },
-    headStyles: { font: PDF_FONT, fillColor: [230, 230, 230], textColor: 20, halign: 'center' },
+    styles: Object.assign({}, base.styles, { fontSize: pt(7.5), cellPadding: 2.5, lineWidth: { top: 0.4 } }),
+    headStyles: Object.assign({}, base.headStyles, { halign: 'center' }),
     columnStyles: Object.assign({ 0: { cellWidth: 'auto' }, 1: { cellWidth: 36, halign: 'center' } },
-      Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9].map((i) => [i, { cellWidth: 50, halign: 'right' }])))
-  });
+      Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9].map((i) => [i, { cellWidth: 50, halign: 'right' }]))),
+    didParseCell: (d) => {
+      const { section, column, cell, row } = d;
+      if (section === 'head') {
+        // мастилената линия е само под втория ред на заглавието
+        cell.styles.lineWidth = row.index === 0 && !(cell.raw && cell.raw.rowSpan) ? 0 : { bottom: 0.9 };
+        return;
+      }
+      if (cell.raw === '-') {
+        cell.styles.textColor = C.faint;
+      }
+      if (column.index === 0 && cell.raw === '') {
+        cell.styles.lineWidth = 0; // следваща година на същата паралелка
+      } else if ([2, 4, 6, 8].includes(column.index)) {
+        cell.styles.lineWidth = { top: 0.4, left: 0.4 };
+      }
+    }
+  }));
 }
 
 /** PDF за един или за всички градове (всеки град от нова страница, с отметка). */

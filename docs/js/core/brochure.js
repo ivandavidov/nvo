@@ -7,6 +7,7 @@ import { displayRange, MAX_YEARS, isNoExamYear } from './config.js';
 import { fetchGradeData, buildModel, nationalAverages, typeAverages, findSchoolIndexByCode, findCityForSchool, cityIndices } from './model.js';
 import { schoolType, typeKeyFromApi } from './school-types.js';
 import { loadScript, fetchBase64 } from './pdf.js';
+import { C, TYPE_COLORS, FONT, pt, addFonts, font, fill, stroke, hline, vline, fieldNumber, logo } from './pdf-theme.js';
 
 const ASSETS = new URL('../../', import.meta.url); // коренът на сайта
 const SITE = 'ivandavidov.github.io/nvo';
@@ -19,39 +20,13 @@ const M = 40;
 const CW = W - 2 * M;
 const TOP = 58; // съдържанието на вътрешните страници започва под горния колонтитул
 const BOTTOM = H - 52; // и свършва над долния
+const HEAD_Y = 54; // мастилената линия под шапката на корицата
 
-const FONT = 'Inter';
-const FONTS = [['Inter-Regular.ttf', 'normal'], ['Inter-Medium.ttf', 'medium'], ['Inter-SemiBold.ttf', 'bold']];
-
-// Печатни цветове - светлата тема на сайта.
-const C = {
-  ink: [13, 20, 36],
-  text2: [58, 70, 92],
-  muted: [92, 104, 125],
-  faint: [150, 160, 176],
-  line: [225, 230, 238],
-  surface: [245, 247, 251],
-  track: [230, 235, 243],
-  primary: [47, 84, 224],
-  primarySoft: [236, 241, 255],
-  primarySoft2: [217, 227, 255],
-  bel: [47, 84, 224],
-  mat: [232, 133, 12],
-  city: [150, 160, 176],
-  nation: [58, 70, 92],
-  up: [11, 112, 105],
-  down: [180, 35, 24],
-  closed: [180, 35, 24],
-  closedSoft: [254, 235, 233],
-  white: [255, 255, 255]
-};
-// [текст, фон] на значката за вида - като .type-badge--{key} на сайта
-const TYPE_COLORS = {
-  s: [[11, 112, 105], [226, 243, 241]],
-  m: [[58, 70, 92], [230, 235, 243]],
-  p: [[180, 83, 9], [255, 243, 226]],
-  r: [[122, 79, 214], [241, 235, 253]]
-};
+// Полето на тетрадката: числото на класа, червената линия и текстът вдясно от нея.
+const FIELD = 52;
+const MX = M + FIELD;
+const X0 = MX + 14;
+const TW = W - M - X0;
 
 const NVO = { long: 'Национално външно оценяване', bel: 'БЕЛ', mat: 'МАТ', min: 0, max: 100, steps: [5, 10, 20, 25] };
 const EXAMS = {
@@ -75,8 +50,20 @@ const KLASIRANE = ['1-во', '2-ро', '3-то', '4-то'];
 /* ---------------- малки помощници ---------------- */
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-const fmt = (v, d = 2) => (isNum(v) ? v.toFixed(d) : '-');
-const round2 = (v) => Math.round(v * 100) / 100;
+/**
+ * До два знака по третата цифра от десетичния запис - като String.format в Java, за да са същите
+ * числата в страниците на сайта (93.565 - 93.57; само toFixed дава 93.56).
+ */
+function round2(v) {
+  const a = Math.abs(v);
+  if (a < 1e-6) {
+    return 0;
+  }
+  const [whole, dec = ''] = String(a).split('.');
+  const cents = Number(whole) * 100 + Number((dec + '00').slice(0, 2)) + (dec[2] >= '5' ? 1 : 0);
+  return Math.sign(v) * cents / 100;
+}
+const fmt = (v) => (isNum(v) ? round2(v).toFixed(2) : '-');
 const signed = (v) => (isNum(v) ? (round2(v) > 0 ? '+' : '') + (round2(v) || 0).toFixed(2) : '-');
 const deltaColor = (v) => (!isNum(v) || Math.abs(round2(v)) < 0.005 ? C.muted : v > 0 ? C.up : C.down);
 const plain = (s) => String(s).toLowerCase().replace(/[^0-9a-zа-я]/g, '');
@@ -85,26 +72,6 @@ const today = () => {
   const d = new Date();
   return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
 };
-
-function font(doc, style, size, color = C.ink) {
-  doc.setFont(FONT, style);
-  doc.setFontSize(size);
-  doc.setTextColor(color[0], color[1], color[2]);
-}
-
-function fill(doc, c) {
-  doc.setFillColor(c[0], c[1], c[2]);
-}
-
-function stroke(doc, c, w) {
-  doc.setDrawColor(c[0], c[1], c[2]);
-  doc.setLineWidth(w);
-}
-
-function hline(doc, x1, x2, y, c = C.line, w = 0.6) {
-  stroke(doc, c, w);
-  doc.line(x1, y, x2, y);
-}
 
 /** Текст в зададена ширина: по-малък шрифт до minSize, после съкратен с "...". */
 function fit(doc, str, width, style, size, minSize = size - 1.5) {
@@ -149,12 +116,12 @@ function paragraph(doc, str, x, y, width, size = 9, color = C.text2, lead = 1.42
   return y + lines.length * size * lead;
 }
 
-/** Хапче с текст; връща ширината. */
+/** Етикет с текст; връща ширината. */
 function chip(doc, x, y, label, fg, bg, url) {
   font(doc, 'medium', 8.5, fg);
   const w = doc.getTextWidth(label) + 16;
   fill(doc, bg);
-  doc.roundedRect(x, y, w, 18, 9, 9, 'F');
+  doc.roundedRect(x, y, w, 18, 1.5, 1.5, 'F');
   doc.text(label, x + 8, y + 12.2);
   if (url) {
     doc.link(x, y, w, 18, { url });
@@ -162,12 +129,18 @@ function chip(doc, x, y, label, fg, bg, url) {
   return w;
 }
 
-/** Заглавие на блок: удебелено вляво, пояснение вдясно. */
-function blockTitle(doc, y, title, note) {
+/** Заглавие на блок под мастилена линия: удебелено вляво, пояснение вдясно; num - класът в полето. */
+function blockTitle(doc, y, title, note, { x = M, num = null } = {}) {
+  hline(doc, x, W - M, y - 18, C.ink, 1.1);
+  let tx = x;
+  if (num !== null) {
+    fieldNumber(doc, num, M, 34, y - 12, y + 5, 15);
+    tx = M + 34 + 10;
+  }
   font(doc, 'bold', 10.5, C.ink);
-  doc.text(title, M, y);
+  doc.text(title, tx, y);
   if (note) {
-    const left = M + doc.getTextWidth(title) + 16;
+    const left = tx + doc.getTextWidth(title) + 16;
     const f = fit(doc, note, W - M - left, 'normal', 8, 7);
     font(doc, 'normal', f.size, C.muted);
     doc.text(f.text, W - M, y, { align: 'right' });
@@ -216,10 +189,32 @@ function niceScale(values, min, max, steps) {
   return { lo, hi, step };
 }
 
+/** Хартията под графиката: междинни редове и, при квадратчета, отвесни линии през същото разстояние. */
+function drawPaper(doc, o, left, right, top, bottom) {
+  if (!o.paper) {
+    return;
+  }
+  let rows = o.axis ? Math.round((o.hi - o.lo) / o.axis.step) : 2;
+  while ((bottom - top) / rows > 13) {
+    rows *= 2;
+  }
+  const cell = (bottom - top) / rows;
+  for (let k = 0; k <= rows; k++) {
+    hline(doc, left, right, top + k * cell, C.line, 0.35);
+  }
+  if (o.paper === 'squares') {
+    const cols = Math.round((right - left) / cell);
+    for (let k = 0; k <= cols; k++) {
+      vline(doc, left + (right - left) * k / cols, top, bottom, C.line, 0.35);
+    }
+  }
+}
+
 /**
  * Линейна графика в box {x, y, w, h}. series: [{data, color, width, dash, markers}];
  * axis: {lo, hi, step, format} - деления вляво; invert - по-малкото е горе (място);
- * labels: {series, format, all} - стойностите над точките (all: всички, иначе последната).
+ * labels: {series, format, all} - стойностите над точките (all: всички, иначе последната);
+ * paper: 'lines' (редове, БЕЛ) или 'squares' (квадратчета, втория предмет) - като на сайта.
  */
 function lineChart(doc, box, o) {
   const left = box.x + (o.axis ? 24 : 10);
@@ -236,6 +231,7 @@ function lineChart(doc, box, o) {
   // "Няма изпит" - като графиките на сайта (markNoExamYears).
   const gaps = o.noExam || [];
   const step = n > 1 ? (right - left) / (n - 1) : right - left;
+  drawPaper(doc, o, left, right, top, bottom);
   gaps.forEach((i) => {
     fill(doc, C.surface);
     doc.rect(xAt(i) - step / 2, top, step, bottom - top, 'F');
@@ -243,12 +239,10 @@ function lineChart(doc, box, o) {
   if (o.axis) {
     for (let v = o.lo; v <= o.hi + 1e-9; v += o.axis.step) {
       const y = yAt(v);
-      hline(doc, left, right, y, C.line, 0.5);
-      font(doc, 'normal', 7, C.faint);
+      hline(doc, left, right, y, C.line, 0.6);
+      font(doc, 'normal', 7, C.muted);
       doc.text(o.axis.format(v), left - 5, y + 2.4, { align: 'right' });
     }
-  } else {
-    hline(doc, left - 6, right + 6, bottom + 2, C.line, 0.5);
   }
   font(doc, 'normal', 7.5, C.muted);
   o.years.forEach((year, i) => doc.text(String(year), xAt(i), bottom + 13, { align: 'center' }));
@@ -298,7 +292,7 @@ function lineChart(doc, box, o) {
         if (isNum(v)) {
           fill(doc, s.color);
           stroke(doc, C.white, 0.9);
-          doc.circle(xAt(i), yAt(v), 2.4, 'FD');
+          doc.circle(xAt(i), yAt(v), 2.3, 'FD');
         }
       });
     }
@@ -306,7 +300,7 @@ function lineChart(doc, box, o) {
   // Надписът е над линиите, с фона на ивицата - пунктирът минава под него.
   gaps.forEach((i) => {
     const size = 6.5;
-    font(doc, 'normal', size, C.faint);
+    font(doc, 'normal', size, C.muted);
     const t = 'Няма изпит';
     const w = doc.getTextWidth(t);
     const mid = (top + bottom) / 2;
@@ -328,8 +322,10 @@ function lineChart(doc, box, o) {
         font(doc, 'medium', 7.5, o.labels.color || s.color);
         const w = doc.getTextWidth(t);
         fill(doc, C.white);
-        doc.rect(xAt(i) - w / 2 - 1.5, yAt(v) - 12.5, w + 3, 9, 'F');
-        doc.text(t, xAt(i), yAt(v) - 6, { align: 'center' });
+        // при точка в левия край - вдясно от деленията на оста
+        const tx = o.axis ? Math.max(xAt(i), left + w / 2) : xAt(i);
+        doc.rect(tx - w / 2 - 1.5, yAt(v) - 12.5, w + 3, 9, 'F');
+        doc.text(t, tx, yAt(v) - 6, { align: 'center' });
       }
     });
   }
@@ -358,16 +354,16 @@ function swatchLine(doc, color, dash, width = 1.6) {
   };
 }
 
-/** Общите стилове на таблиците (AutoTable): тънки линии, без запълване. */
+/** Общите стилове на таблиците (AutoTable): редове с тънки линии, мастилена линия под заглавията. */
 function tableOptions(extra) {
   return Object.assign({
     theme: 'plain',
     margin: { left: M, right: M, top: TOP + 4, bottom: H - BOTTOM + 6 },
     styles: {
-      font: FONT, fontStyle: 'normal', fontSize: 8.5, textColor: C.ink, halign: 'center', valign: 'middle',
-      cellPadding: { top: 3.8, bottom: 3.8, left: 4, right: 4 }, lineColor: C.line, lineWidth: { bottom: 0.5 }
+      font: FONT, fontStyle: 'normal', fontSize: pt(8.5), textColor: C.ink, halign: 'center', valign: 'middle',
+      cellPadding: { top: 3.4, bottom: 3.4, left: 4, right: 4 }, lineColor: C.line, lineWidth: { bottom: 0.5 }
     },
-    headStyles: { fontStyle: 'medium', fontSize: 7.5, textColor: C.muted, lineColor: C.faint, lineWidth: { bottom: 0.8 } }
+    headStyles: { fontStyle: 'medium', fontSize: pt(7.5), textColor: C.text2, fillColor: C.surface, lineColor: C.ink, lineWidth: { bottom: 0.9 } }
   }, extra);
 }
 
@@ -638,42 +634,56 @@ function startSection(ctx, title, kind) {
   ctx.doc.outline.add(null, title, { pageNumber: page });
 }
 
-/** Заглавието на вътрешна страница. */
-function pageTitle(doc, title, sub) {
+/** Заглавието на вътрешна страница; num - класът в полето вляво от червената линия. */
+function pageTitle(doc, title, sub, { num = null, x = num === null ? M : X0 } = {}) {
+  if (num !== null) {
+    fieldNumber(doc, num, M, FIELD, 57, 99, 34);
+  }
   font(doc, 'bold', 20, C.ink);
-  doc.text(title, M, 78);
+  doc.text(title, x, 77);
   if (sub) {
-    const f = fit(doc, sub, CW, 'normal', 9.5, 8);
+    const f = fit(doc, sub, W - M - x, 'normal', 9.5, 8);
     font(doc, 'normal', f.size, C.muted);
-    doc.text(f.text, M, 94);
+    doc.text(f.text, x, 94);
+  }
+}
+
+/** Линийка с деления през 10%: share (0-1) е запълнен с мастило. */
+function ruler(doc, x, y, width, share) {
+  fill(doc, C.primary);
+  doc.rect(x, y, Math.max(1.5, width * share), 5, 'F');
+  hline(doc, x, x + width, y + 7, C.faint, 0.6);
+  for (let k = 0; k <= 10; k++) {
+    vline(doc, x + width * k / 10, y + (k % 5 ? 5.6 : 4), y + 7, C.faint, 0.6);
   }
 }
 
 function drawCover(ctx) {
   const { doc, data, type } = ctx;
   startSection(ctx, 'Накратко', 'cover');
-  fill(doc, C.primary);
-  doc.rect(0, 0, W, 6, 'F');
-  runs(doc, M, 34, [['НВО и ДЗИ', 'bold', 9, C.primary], ['   Профил на училище', 'normal', 9, C.muted]]);
+  logo(doc, M, 18, 26);
+  runs(doc, M + 35, 35, [['НВО', 'bold', 12, C.ink], [' и ', 'normal', 12, C.ink], ['ДЗИ', 'bold', 12, C.ink], ['    Профил на училище', 'normal', 9, C.muted]]);
   font(doc, 'normal', 9, C.muted);
-  doc.text('Данни до ' + ctx.dataYear + ' г.', W - M, 34, { align: 'right' });
+  doc.text('Данни до ' + ctx.dataYear + ' г.', W - M, 35, { align: 'right' });
+  vline(doc, MX, HEAD_Y, H - 38, C.margin, 1.1);
+  hline(doc, 0, W, HEAD_Y, C.ink, 1.4);
 
   // Името: до два реда, при нужда с по-малък шрифт.
   let size = 26;
   let lines;
   for (;;) {
     font(doc, 'bold', size, C.ink);
-    lines = doc.splitTextToSize(data.fullName, CW);
+    lines = doc.splitTextToSize(data.fullName, TW);
     if (lines.length <= 2 || size <= 18) {
       break;
     }
     size -= 2;
   }
-  let y = 84;
-  lines.forEach((l, k) => doc.text(l, M, y + k * size * 1.12));
+  let y = 98;
+  lines.forEach((l, k) => doc.text(l, X0, y + k * size * 1.12));
   y += (lines.length - 1) * size * 1.12;
   if (data.officialName && plain(data.officialName) !== plain(data.fullName)) {
-    y = paragraph(doc, data.officialName, M, y + 25, CW, 11.5, C.text2, 1.3) - 11.5 * 1.3;
+    y = paragraph(doc, data.officialName, X0, y + 23, TW, 11, C.text2, 1.3) - 11 * 1.3;
   }
 
   // Значки: вид, град, код, статус, уебсайт.
@@ -691,49 +701,48 @@ function drawCover(ctx) {
   if (data.website) {
     chips.push([data.website.replace(/^https?:\/\//, '').replace(/\/$/, ''), C.primary, C.primarySoft, data.website]);
   }
-  let cx = M;
+  let cx = X0;
   chips.forEach(([label, fg, bg, url]) => {
     font(doc, 'medium', 8.5);
-    if (cx > M && cx + doc.getTextWidth(label) + 16 > W - M) {
-      cx = M;
+    if (cx > X0 && cx + doc.getTextWidth(label) + 16 > W - M) {
+      cx = X0;
       y += 24;
     }
     cx += chip(doc, cx, y, label, fg, bg, url) + 6;
   });
   y += 18;
   if (closed) {
-    y = paragraph(doc, closed[1] + ' Резултатите са от годините, в които е работило.', M, y + 16, CW, 9, C.text2) - 9 * 1.42;
+    y = paragraph(doc, closed[1] + ' Резултатите са от годините, в които е работило.', X0, y + 16, TW, 9, C.text2) - 9 * 1.42;
   }
 
   // Място в страната - ред за всеки изпит.
   y += 40;
-  blockTitle(doc, y, 'Място в страната', 'последната година с резултати · разликата е от средното за страната');
-  y += 12;
-  hline(doc, M, W - M, y, C.faint, 0.8);
+  blockTitle(doc, y, 'Място в страната', 'последната година с резултати · разликата е от средното за страната', { x: X0 });
+  y += 9;
+  hline(doc, X0, W - M, y);
   ctx.exams.forEach((ex) => {
     const L = ex.latest;
     const top = y;
     font(doc, 'bold', 11.5, C.ink);
-    doc.text(ex.meta.heading, M, top + 19);
+    doc.text(ex.meta.heading, X0, top + 19);
+    font(doc, 'bold', 26, C.primary);
+    doc.text(ex.grade, M + (FIELD - 6) / 2, top + 36, { align: 'center' });
     const students = L.bu || L.mu;
     font(doc, 'normal', 8.5, C.muted);
-    doc.text(L.year + ' г.' + (students ? ' · ' + students + ' ученици' : ''), M, top + 32);
+    doc.text(L.year + ' г.' + (students ? ' · ' + students + ' ученици' : ''), X0, top + 32);
 
-    const bx = M + 128;
-    const bw = 200;
+    const bx = X0 + 112;
+    const bw = 180;
     if (isNum(L.natRank)) {
       const ahead = aheadShare(L.natRank, L.natTotal);
-      fill(doc, C.track);
-      doc.roundedRect(bx, top + 12, bw, 6, 3, 3, 'F');
-      fill(doc, C.primary);
-      doc.roundedRect(bx, top + 12, Math.max(6, bw * ahead / 100), 6, 3, 3, 'F');
+      ruler(doc, bx, top + 11, bw, ahead / 100);
       font(doc, 'normal', 8, C.muted);
       doc.text('пред ' + ahead + '% от училищата в страната', bx, top + 31);
     }
     const parts = [];
     [[ex.meta.bel, L.bel, L.natB], [ex.meta.mat, L.mat, L.natM]].forEach(([label, v, n], k) => {
       if (k) {
-        parts.push(['     ', 'normal', 8.5]);
+        parts.push(['    ', 'normal', 8.5]);
       }
       parts.push([label + ' ', 'normal', 8.5, C.muted], [fmt(v), 'medium', 8.5, C.ink]);
       if (isNum(v) && isNum(n)) {
@@ -760,8 +769,8 @@ function drawCover(ctx) {
       font(doc, 'normal', f.size, C.muted);
       doc.text(f.text, W - M, top + 34 + k * 10.5, { align: 'right' });
     });
-    y = top + 58;
-    hline(doc, M, W - M, y);
+    y = top + 57;
+    hline(doc, X0, W - M, y);
   });
 
   // Долу: съдържанието вляво и QR кодът вдясно, над долния колонтитул.
@@ -774,32 +783,35 @@ function drawCover(ctx) {
   const facts = highlights(ctx);
   const limit = Math.min(ctx.tocY, qy) - 28;
   if (facts.length && y + 60 < limit) {
-    y += 34;
-    blockTitle(doc, y, 'Акценти');
-    y += 10;
+    y += 40;
+    blockTitle(doc, y, 'Акценти', '', { x: X0 });
+    y += 9;
+    hline(doc, X0, W - M, y);
     font(doc, 'normal', 9.5, C.ink);
-    const blocks = [];
-    let h = 12;
-    facts.forEach((f, k) => {
+    // Всеки факт е на свой ред от тетрадката; f.apart - след празен ред.
+    const lead = 13;
+    const texts = facts.map((f) => {
       const variants = [].concat(f.text);
-      const text = variants.find((t) => doc.getTextWidth(t) <= CW - 40) || variants[variants.length - 1];
-      const ls = doc.splitTextToSize(text, CW - 40);
-      const gap = f.apart && k > 0 ? 13 : 0;
-      if (y + h + gap + ls.length * 13 + 12 <= limit) {
-        blocks.push({ ls, gap });
-        h += gap + ls.length * 13 + 6;
-      }
+      return variants.find((t) => doc.getTextWidth(t) <= TW) || variants[variants.length - 1];
     });
-    fill(doc, C.primarySoft);
-    doc.roundedRect(M, y, CW, h + 6, 8, 8, 'F');
-    let ty = y + 21;
-    blocks.forEach(({ ls, gap }) => {
-      ty += gap;
-      fill(doc, C.primary);
-      doc.circle(M + 18, ty - 3.2, 2, 'F');
-      font(doc, 'normal', 9.5, C.ink);
-      ls.forEach((l, k) => doc.text(l, M + 30, ty + k * 13));
-      ty += ls.length * 13 + 6;
+    // Един размер за всички: малко по-малък, ако така повече факти остават на един ред.
+    const fits = (size) => {
+      font(doc, 'normal', size, C.ink);
+      return texts.filter((t) => doc.getTextWidth(t) <= TW).length;
+    };
+    const size = [9.5, 9.25, 9, 8.75].reduce((a, b) => (fits(b) > fits(a) ? b : a));
+    font(doc, 'normal', size, C.ink);
+    facts.forEach((f, k) => {
+      const text = texts[k];
+      const ls = doc.splitTextToSize(text, TW);
+      const gap = f.apart && k > 0 ? 12 : 0;
+      const h = gap + ls.length * lead + 7;
+      if (y + h > limit) {
+        return;
+      }
+      ls.forEach((l, i) => doc.text(l, X0, y + gap + 13.5 + i * lead));
+      y += h;
+      hline(doc, X0, W - M, y);
     });
   }
 
@@ -823,12 +835,12 @@ function drawToc(ctx) {
   doc.setPage(1);
   let y = ctx.tocY;
   font(doc, 'bold', 9, C.ink);
-  doc.text('Съдържание', M, y);
+  doc.text('Съдържание', X0, y);
   y += 15;
-  const right = M + 230;
+  const right = X0 + 184;
   ctx.sections.filter((s) => s.kind !== 'cover').forEach((s) => {
     font(doc, 'normal', 8.5, C.text2);
-    doc.text(s.title, M, y);
+    doc.text(s.title, X0, y);
     const tw = doc.getTextWidth(s.title);
     font(doc, 'medium', 8.5, C.ink);
     doc.text(String(s.page), right, y, { align: 'right' });
@@ -836,9 +848,9 @@ function drawToc(ctx) {
     stroke(doc, C.faint, 0.7);
     doc.setLineCap('round');
     doc.setLineDashPattern([0.1, 2.6], 0);
-    doc.line(M + tw + 5, y - 1, right - nw - 5, y - 1);
+    doc.line(X0 + tw + 5, y - 1, right - nw - 5, y - 1);
     doc.setLineDashPattern([], 0);
-    doc.link(M, y - 9, right - M, 12, { pageNumber: s.page });
+    doc.link(X0, y - 9, right - X0, 12, { pageNumber: s.page });
     y += 13.5;
   });
 }
@@ -847,18 +859,20 @@ function drawExam(ctx, ex) {
   const { doc, type } = ctx;
   const { meta, rows, latest: L, g } = ex;
   const real = rows.filter((r) => !r.skip);
-  pageTitle(doc, meta.heading, [meta.long, span(rows[0].year, rows[rows.length - 1].year), ex.cityName].filter(Boolean).join(' · '));
+  pageTitle(doc, meta.heading, [meta.long, span(rows[0].year, rows[rows.length - 1].year), ex.cityName].filter(Boolean).join(' · '), { num: ex.grade });
 
-  // KPI плочки
-  let y = 108;
-  const tw = (CW - 3 * 8) / 4;
-  const th = 66;
+  // Ведомост: клетки с тънки линии
+  let y = 114;
+  const tw = CW / 4;
+  const th = 64;
+  hline(doc, M, W - M, y);
   const prev = real.filter((r) => r.year === L.year - 1)[0];
   const tile = (k, label, value, lines) => {
-    const x = M + k * (tw + 8);
-    fill(doc, C.surface);
-    doc.roundedRect(x, y, tw, th, 6, 6, 'F');
-    const f = fit(doc, label, tw - 20, 'medium', 7.5, 6.5);
+    const x = M + k * tw - (k ? 0 : 10); // първата клетка е подравнена с полето на страницата
+    if (k) {
+      vline(doc, x, y, y + th);
+    }
+    const f = fit(doc, label, tw - 16, 'medium', 7.5, 6.5);
     font(doc, 'medium', f.size, C.muted);
     doc.text(f.text, x + 10, y + 15);
     runs(doc, x + 10, y + 35, value);
@@ -903,7 +917,8 @@ function drawExam(ctx, ex) {
   tile(3, ex.cityName ? 'Място в ' + ex.cityName : 'Място в града', rankValue(L.cityRank, L.cityTotal), cityLines);
 
   // Лента с обобщение: средно за 3 г., най-добро място, най-високи резултати.
-  y += th + 12;
+  y += th;
+  hline(doc, M, W - M, y);
   const cells = [];
   const last3 = real.filter((r) => r.year > L.year - 3 && r.year <= L.year);
   const mean = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
@@ -929,18 +944,18 @@ function drawExam(ctx, ex) {
     cells.forEach(([label, value], k) => {
       const x = M + k * cw;
       if (k) {
-        stroke(doc, C.line, 0.6);
-        doc.line(x, y + 2, x, y + 26);
+        vline(doc, x, y, y + 36);
       }
-      const px = k ? x + 12 : x;
+      const px = k ? x + 10 : x;
       const fl = fit(doc, label, cw - 16, 'normal', 7.5, 6.5);
       font(doc, 'normal', fl.size, C.muted);
-      doc.text(fl.text, px, y + 10);
+      doc.text(fl.text, px, y + 14);
       const fv = fit(doc, value, cw - 16, 'medium', 9.5, 8);
       font(doc, 'medium', fv.size, C.ink);
-      doc.text(fv.text, px, y + 24);
+      doc.text(fv.text, px, y + 28);
     });
-    y += 34;
+    y += 36;
+    hline(doc, M, W - M, y);
   }
 
   // Графики БЕЛ / МАТ: училището, средното за вида в града, средното за страната (поне 2 години).
@@ -960,21 +975,22 @@ function drawExam(ctx, ex) {
       const cty = rows.map((r) => r[cityKey]);
       const sc = niceScale([...own, ...nat, ...cty], meta.min, meta.max, meta.steps);
       const dec = sc.step < 1 ? 2 : 0;
-      lineChart(doc, { x, y: y + 8, w: pw, h: 112 }, {
+      lineChart(doc, { x, y: y + 8, w: pw, h: 130 }, {
         years, lo: sc.lo, hi: sc.hi, noExam: gaps,
         axis: { step: sc.step, format: (v) => v.toFixed(dec) },
+        paper: k ? 'squares' : 'lines',
         series: [
-          ...(ex.hasCityAvg ? [{ data: cty, color: C.city, width: 1.2, dash: [3.5, 2.5] }] : []),
+          ...(ex.hasCityAvg ? [{ data: cty, color: C.city, width: 1.3, dash: [4, 2.6] }] : []),
           { data: nat, color: C.nation, width: 1.3, dash: [0.1, 2.6] },
           { data: own, color, width: 1.9, markers: true }
         ],
         labels: { series: ex.hasCityAvg ? 2 : 1, format: (v) => fmt(v) }
       });
     });
-    y += 8 + 112 + 30;
+    y += 8 + 130 + 30;
     legend(doc, M, y, [
       { swatch: (x, sy) => { swatchLine(doc, C.bel)(x, sy); stroke(doc, C.mat, 1.6); doc.line(x + 9, sy, x + 16, sy); }, label: 'Училището (' + meta.bel + ' / ' + meta.mat + ')' },
-      ...(ex.hasCityAvg ? [{ swatch: swatchLine(doc, C.city, [3.5, 2.5], 1.2), label: 'Средно за ' + type.definite + ' в ' + ex.cityName }] : []),
+      ...(ex.hasCityAvg ? [{ swatch: swatchLine(doc, C.city, [4, 2.6], 1.3), label: 'Средно за ' + type.definite + ' в ' + ex.cityName }] : []),
       { swatch: swatchLine(doc, C.nation, [0.1, 2.6], 1.4), label: 'Средно за страната' }
     ]);
   }
@@ -982,22 +998,22 @@ function drawExam(ctx, ex) {
   // Мястото в страната по години (обърната ос - горе е по-доброто място).
   const rankData = rows.map((r) => (isNum(r.natRank) ? r.natRank : null));
   if (rankData.filter(isNum).length >= 2) {
-    y += 32;
+    y += 36;
     blockTitle(doc, y, 'Място в страната по години', 'по средното от ' + meta.bel + ' и ' + meta.mat + ' · 1 = най-високият резултат');
     const vals = rankData.filter(isNum);
     const lo = Math.min(...vals);
     const hi = Math.max(...vals);
     const pad = Math.max((hi - lo) * 0.12, 5);
-    lineChart(doc, { x: M, y: y + 8, w: CW, h: 62 }, {
-      years, lo: Math.max(1, lo - pad), hi: hi + pad, invert: true, noExam: gaps,
+    lineChart(doc, { x: M, y: y + 8, w: CW, h: 70 }, {
+      years, lo: Math.max(1, lo - pad), hi: hi + pad, invert: true, noExam: gaps, paper: 'lines',
       series: [{ data: rankData, color: C.primary, width: 1.9, markers: true }],
       labels: { series: 0, all: true, format: (v) => String(v), color: C.ink }
     });
-    y += 8 + 62 + 14;
+    y += 8 + 70 + 14;
   }
 
   // Таблица по години
-  y += 30;
+  y += 32;
   blockTitle(doc, y, 'Резултати по години', 'разлика от средното за страната · място в страната и в града');
   const body = [];
   const noExam = [];
@@ -1047,8 +1063,8 @@ function drawNeighbors(ctx) {
   const exams = ctx.exams.filter((ex) => ex.city);
   const cityName = exams[0].cityName;
   pageTitle(doc, 'Близки по успех в ' + cityName, 'Училищата около ' + data.fullName + ' в класацията на града');
-  let y = 124;
-  const rowH = 15.8;
+  let y = 128;
+  const rowH = 15.4;
   const nameW = CW - 46 - 40 - 3 * 60 - 8; // колоната "Училище" без отстъпите
   const per = Math.floor((BOTTOM - 30 - y) / exams.length);
   exams.forEach((ex) => {
@@ -1062,13 +1078,13 @@ function drawNeighbors(ctx) {
     const start = Math.min(Math.max(0, pos - Math.floor(n / 2)), list.length - n);
     const part = list.slice(start, start + n);
     blockTitle(doc, y, ex.meta.heading + ', ' + L.year, (n === list.length ? 'всички ' + list.length + ' училища в града' : 'място в града от ' + list.length + ' училища')
-      + ' · по средното от ' + ex.meta.bel + ' и ' + ex.meta.mat);
+      + ' · по средното от ' + ex.meta.bel + ' и ' + ex.meta.mat, { num: ex.grade });
     const selfRow = part.findIndex((x) => x.code === data.code);
     doc.autoTable(tableOptions({
       head: [['Място', 'Училище', 'Вид', ex.meta.bel, ex.meta.mat, 'Средно']],
       body: part.map((x) => [String(x.place), x.name, schoolType(x.type).letter, fmt(x.bel), fmt(x.mat), fmt(x.avg)]),
       startY: y + 8,
-      styles: Object.assign(tableOptions().styles, { cellPadding: { top: 3.4, bottom: 3.4, left: 4, right: 4 } }),
+      styles: Object.assign(tableOptions().styles, { cellPadding: { top: 2.4, bottom: 2.4, left: 4, right: 4 } }),
       columnStyles: { 0: { cellWidth: 46 }, 1: { halign: 'left' }, 2: { cellWidth: 40 }, 3: { cellWidth: 60 }, 4: { cellWidth: 60 }, 5: { cellWidth: 60 } },
       didParseCell: (d) => {
         if (d.column.index === 1) {
@@ -1081,7 +1097,7 @@ function drawNeighbors(ctx) {
         // дългите имена - с по-малък шрифт, за да остане редът на един ред
         if (d.section === 'body' && d.column.index === 1) {
           const f = fit(doc, String(d.cell.raw), nameW, d.cell.styles.fontStyle, 8.5, 7);
-          d.cell.styles.fontSize = f.size;
+          d.cell.styles.fontSize = pt(f.size);
         }
       }
     }));
@@ -1096,12 +1112,12 @@ function drawNeighbors(ctx) {
 function drawBalove(ctx) {
   const { doc } = ctx;
   const b = ctx.balove;
-  pageTitle(doc, 'Прием след 7 клас', ['Балове от класиранията на РУО', b.cityName, span(b.firstYear, b.latestYear)].join(' · '));
+  pageTitle(doc, 'Прием след 7 клас', ['Балове от класиранията на РУО', b.cityName, span(b.firstYear, b.latestYear)].join(' · '), { num: '7' });
   let y = paragraph(doc, 'Минималният бал е най-ниският бал, с който е приет ученик в паралелката, а максималният - най-високият. '
-    + 'На следващите класирания се освобождават места и минималният бал обикновено пада.', M, 118, CW, 9, C.text2);
+    + 'На следващите класирания се освобождават места и минималният бал обикновено пада.', M, 122, CW, 9, C.text2);
 
   // Паралелките от последната година: от минималния до максималния бал на първото класиране.
-  y += 26;
+  y += 24;
   blockTitle(doc, y, 'Паралелки през ' + b.latestYear + ' г.', 'от минималния до максималния бал на 1-во класиране');
   y += 14;
   const li = b.li;
@@ -1123,12 +1139,10 @@ function drawBalove(ctx) {
     const x1 = xAt(v.min);
     const x2 = xAt(v.max);
     fill(doc, C.primarySoft2);
-    doc.roundedRect(x1 - 3.5, cy - 3.5, Math.max(7, x2 - x1 + 7), 7, 3.5, 3.5, 'F');
+    doc.rect(x1, cy - 3, x2 - x1, 6, 'F');
     fill(doc, C.primary);
-    doc.circle(x1, cy, 3, 'F');
-    if (x2 - x1 > 1) {
-      doc.circle(x2, cy, 3, 'F');
-    }
+    doc.rect(x1 - 1, cy - 4.5, 2, 9, 'F');
+    doc.rect(x2 - 1, cy - 4.5, 2, 9, 'F');
     font(doc, 'medium', 7.5, C.ink);
     doc.text(fmt(v.min), x1 - 7, cy + 2.6, { align: 'right' });
     font(doc, 'normal', 7.5, C.muted);
@@ -1140,13 +1154,13 @@ function drawBalove(ctx) {
     doc.setLineDashPattern([1, 2], 0);
     doc.line(xAt(v), gridTop - 4, xAt(v), y + 2);
     doc.setLineDashPattern([], 0);
-    font(doc, 'normal', 7, C.faint);
+    font(doc, 'normal', 7, C.muted);
     doc.text(String(v), xAt(v), y + 12, { align: 'center' });
   }
   y += 14;
 
   // История по години (активните паралелки първо).
-  y += 30;
+  y += 32;
   if (y > BOTTOM - 80) {
     doc.addPage();
     y = TOP + 26;
@@ -1164,6 +1178,7 @@ function drawBalove(ctx) {
     body,
     startY: y + 8,
     rowPageBreak: 'avoid',
+    styles: Object.assign(tableOptions().styles, { cellPadding: { top: 2.7, bottom: 2.7, left: 4, right: 4 } }),
     columnStyles: { 0: { halign: 'left', cellWidth: 200 }, [b.years.length + 1]: { cellWidth: 96 } },
     didParseCell: (d) => {
       if (d.column.index === 0) {
@@ -1191,7 +1206,8 @@ function drawBalove(ctx) {
 
 function drawMethod(ctx) {
   const { doc, type } = ctx;
-  pageTitle(doc, 'Как да четем данните', 'Обяснения на понятията и източници');
+  vline(doc, MX, 40, H - 38, C.margin, 1.1);
+  pageTitle(doc, 'Как да четем данните', 'Обяснения на понятията и източници', { x: X0 });
   const items = [
     ['Място в страната', 'Всяка година училищата се подреждат по средното от двата предмета - БЕЛ и МАТ (за ДЗИ - БЕЛ и ДЗИ-2). '
       + 'Участват само училищата с резултат и по двата предмета. Място 1 е най-високият резултат. '
@@ -1222,24 +1238,23 @@ function drawMethod(ctx) {
   let y = 128;
   items.forEach(([title, text]) => {
     font(doc, 'bold', 10, C.ink);
-    doc.text(title, M, y);
-    y = paragraph(doc, text, M, y + 15, CW, 9, C.text2) + 12;
+    doc.text(title, X0, y);
+    y = paragraph(doc, text, X0, y + 14, TW, 9, C.text2, 1.36) + 11;
   });
 
   // Бележка и сайтът
-  y += 6;
+  y += 4;
   const note = 'Резултатите от изпитите показват само част от работата на едно училище и не измерват всичко, което то дава на учениците си. '
     + 'Затова профилът е добре да се допълни с други източници - разговор с училището, мнения на родители и ученици.';
   const about = SITE + ' - безплатен сайт с отворени данни: интерактивни графики, класации по градове, сравнение на училища и балове. '
     + 'Профилът е създаден на ' + today() + ' г.';
   font(doc, 'normal', 9);
-  const h = (doc.splitTextToSize(note, CW - 32).length + doc.splitTextToSize(about, CW - 32).length) * 9 * 1.42 + 40;
+  const h = (doc.splitTextToSize(note, TW).length + doc.splitTextToSize(about, TW).length) * 9 * 1.36 + 20;
   if (y + h < BOTTOM) {
-    fill(doc, C.primarySoft);
-    doc.roundedRect(M, y, CW, h, 8, 8, 'F');
-    let ty = paragraph(doc, note, M + 16, y + 22, CW - 32, 9, C.ink);
-    ty = paragraph(doc, about, M + 16, ty + 8, CW - 32, 9, C.text2);
-    doc.link(M, y, CW, h, { url: SITE_URL });
+    hline(doc, X0, W - M, y - 6, C.ink, 1.1);
+    let ty = paragraph(doc, note, X0, y + 12, TW, 9, C.ink, 1.36);
+    ty = paragraph(doc, about, X0, ty + 6, TW, 9, C.text2, 1.36);
+    doc.link(X0, y, TW, h, { url: SITE_URL });
   }
 }
 
@@ -1257,7 +1272,7 @@ function drawChrome(ctx) {
       const f = fit(doc, data.fullName, CW - doc.getTextWidth(sec.title) - 40, 'normal', 7.5, 6.5);
       font(doc, 'normal', f.size, C.muted);
       doc.text(f.text, W - M, 32, { align: 'right' });
-      hline(doc, M, W - M, 40);
+      hline(doc, M, W - M, 40, C.ink, 1.1);
     }
     hline(doc, M, W - M, H - 38);
     font(doc, 'normal', 7.5, C.muted);
@@ -1282,13 +1297,8 @@ async function newBrochureDoc() {
   if (!ns || !ns.jsPDF || typeof ns.jsPDF.API.autoTable !== 'function' || typeof window.qrcode !== 'function') {
     throw new Error('jsPDF is not available');
   }
-  const files = await Promise.all(FONTS.map(([f]) => fetchBase64('fonts/inter-pdf/' + f)));
   const doc = new ns.jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
-  FONTS.forEach(([f, style], k) => {
-    doc.addFileToVFS(f, files[k]);
-    doc.addFont(f, FONT, style);
-  });
-  doc.setFont(FONT, 'normal');
+  await addFonts(doc, fetchBase64);
   return doc;
 }
 

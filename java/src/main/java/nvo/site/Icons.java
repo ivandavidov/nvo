@@ -13,7 +13,10 @@ public final class Icons {
     private static final Map<String, String> PATHS = new LinkedHashMap<>();
 
     static {
-        PATHS.put("logo", "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>");
+        // Знакът: четирите изпита (4, 7, 10, 12) в квадратчета от тетрадка по математика.
+        PATHS.put("logo", "<rect width=\"24\" height=\"24\" rx=\"1.5\" fill=\"currentColor\" stroke=\"none\"/>"
+                + "<path d=\"M12 0v24M0 12h24\" style=\"stroke:var(--bg)\" stroke-width=\"1\" stroke-linecap=\"butt\"/>"
+                + "<g style=\"fill:var(--bg)\" stroke=\"none\" font-size=\"9.2\" font-weight=\"800\" text-anchor=\"middle\" letter-spacing=\"-0.3\"><text x=\"5.9\" y=\"9.3\">4</text><text x=\"18\" y=\"9.3\">7</text><text x=\"5.8\" y=\"21.2\">10</text><text x=\"17.8\" y=\"21.2\">12</text></g>");
         PATHS.put("search", "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>");
         PATHS.put("sun", "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/>");
         PATHS.put("moon", "<path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/>");

@@ -200,8 +200,8 @@ docs/
     site.css                 the design system: tokens (light/dark), base, layout, components, page styles
     blog.css                 blog home + article styles (loaded only on blog pages and the home page)
   fonts/inter/               Inter Variable (OFL) woff2 subsets - UI font
-  fonts/NotoSans-Regular.ttf font embedded in the ranking / balove PDFs
-  fonts/inter-pdf/           Inter Regular / Medium / SemiBold TTF (OFL) for the school brochure PDF - Latin + Cyrillic subset with the tabular digits baked into the cmap (jsPDF applies no OpenType features)
+  fonts/sofia-sans-pdf/      Sofia Sans Regular / Medium / Bold TTF (OFL) for all PDFs - Latin + Cyrillic, made from the woff2 files in fonts/sofia-sans with the tabular digits baked into the cmap (jsPDF applies no OpenType features) and a drawn "Δ" (the family files lack it)
+  fonts/NotoSans-Regular.ttf, fonts/inter-pdf/   fonts of the PDFs before the notebook look - no longer used
   js/
     theme.js                 light/dark (sync, no FOUC); toggleTheme(); fires `nvo:themechange`
     site.js                  every page: "Още" menu, global search (Ctrl/⌘K, "/"), copy buttons, joke, toast()
@@ -210,6 +210,7 @@ docs/
     core/url-state.js        ?i{g}= / ?s= / ?school= / ?year= / ?avg= / #city + the i{g} and avg{g} cookies
     core/city-memory.js      last chosen city (localStorage nvo-city), shared by grade, city-ranking and balove pages
     core/pdf.js              ranking PDF (one city / all cities) + shared PDF helpers (jsPDF loaded on demand)
+    core/pdf-theme.js        the look of all PDFs: colours (the light tokens of site.css, copied by hand), fonts, logo, grade number with the red margin line
     core/brochure.js         school brochure PDF (see "School brochure PDF")
     core/embed.js            embed URL / iframe code
     core/jokes.js            footer jokes
@@ -403,6 +404,7 @@ let ruoSchools = {
 - "Близки по успех в {град}": per exam the schools around this one in the city ranking of its latest year (all of them in small cities)
 - "Как да четем данните" (definitions, years, sources, a note that exams show only part of a school's work)
 - Data: ranks by year come from the API arrays (`nationalRanks`…, the same numbers as the KPIs); the national average and the same-type city average from `data/grade-{g}.json` via `model.js` (as on the grade pages); schools missing from `grade-{g}.json` (closed) find their city by slug and are added to the city list from the API. Years that are copies of another year (`NO_EXAM`: НВО 4 клас 2020, НВО 10 клас 2018-2020) are shown as "не е провеждано" and left out of charts, differences and highlights.
+- Look: the notebook of the site (`core/pdf-theme.js`) - ink rules above sections, the grade number left of the red margin line (full height on the cover and on "Как да четем данните"), БЕЛ charts on ruled lines and the second subject on squares, ledger cells for the KPIs. The averages are rounded by `round2()` like `String.format` in Java, so they match the site pages.
 - Every exam section must stay on one page (the balove table may continue); check a change by building the brochure for all schools in the browser (`buildSchoolBrochure` returns the jsPDF document without saving; `doc.outline.root.children[i].options.pageNumber` gives the section pages) and look at the pages rendered with `pdftoppm`.
 
 ### Stats page
@@ -449,7 +451,7 @@ There is no automated test suite. Verify in the browser (`python3 -m http.server
 
 ## Static Assets
 
-- `docs/fonts/inter/` - Inter Variable woff2 subsets (+ `OFL.txt`); `docs/fonts/inter-pdf/` - Inter TTF for the school brochure (+ `OFL.txt`); `docs/fonts/NotoSans-Regular.ttf` - font of the ranking / balove PDFs
+- `docs/fonts/inter/` - Inter Variable woff2 subsets (+ `OFL.txt`); `docs/fonts/sofia-sans-pdf/` - Sofia Sans TTF for all PDFs (+ `OFL.txt`); `docs/fonts/inter-pdf/` and `docs/fonts/NotoSans-Regular.ttf` - the previous PDF fonts, no longer used
 - `docs/images/favicon.svg` - default favicon; `docs/images/favicon-{4,7,10,12}.png` - per-grade favicons (also touch icons)
 - `docs/images/social-preview.png` - OG/Twitter card image
 - `docs/googlea6ca7b7cd3a055bf.html` - Google Search Console verification (do not delete)

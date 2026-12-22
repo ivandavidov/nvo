@@ -200,6 +200,13 @@ function _isDark() {
   return document.documentElement.getAttribute('data-theme') === 'dark';
 }
 
+/** Цвят от токените на темата; alpha - прозрачност за точки и колони, които се застъпват. */
+function ink(name, alpha) {
+  const hex = token('--' + name, '#22308f');
+  const m = /^#(..)(..)(..)$/.exec(hex);
+  return alpha == null || !m ? hex : 'rgba(' + m.slice(1).map(h => Number.parseInt(h, 16)).join(',') + ',' + alpha + ')';
+}
+
 function _themeColors() {
   const dark = _isDark();
   function getThemeColor(varName, fallback) {
@@ -220,22 +227,24 @@ function _themeColors() {
 
 function chart(id, config) {
   if (_charts[id]) _charts[id].destroy();
+  config.colors = config.colors || Array.from({ length: 10 }, (_, i) => ink('chart-' + (i + 1)));
   // Графиките по години: година без изпит (копие на съседна в данните) - "Няма изпит".
   markNoExamYears(config, _activeGrade);
   const tc = _themeColors();
   config.chart      = Object.assign({ animation: false, height: 400, backgroundColor: 'transparent' }, config.chart || {});
   config.title      = Object.assign({ text: null }, config.title || {});
   config.credits    = { enabled: false };
-  config.tooltip    = Object.assign({ animation: false, backgroundColor: tc.tipBg, borderColor: tc.tipBord, borderRadius: 10, style: { fontSize: '13px', color: tc.text } }, config.tooltip || {});
+  config.tooltip    = Object.assign({ animation: false, backgroundColor: tc.tipBg, borderColor: tc.tipBord, borderRadius: 3, style: { fontSize: '13px', color: tc.text } }, config.tooltip || {});
   config.plotOptions = Object.assign({ series: { animation: false } }, config.plotOptions || {});
   // Apply theme-aware axis defaults
   const axisDefaults = { labels: { style: { color: tc.muted } }, title: { style: { color: tc.muted } }, gridLineColor: tc.grid, lineColor: tc.grid, tickColor: tc.grid };
+  const withDefaults = (axis = {}) => Object.assign({}, axisDefaults, axis, axis.title ? { title: Object.assign({}, axisDefaults.title, axis.title) } : {});
   if (Array.isArray(config.yAxis)) {
-    config.yAxis = config.yAxis.map(y => Object.assign({}, axisDefaults, y));
+    config.yAxis = config.yAxis.map(withDefaults);
   } else {
-    config.yAxis = Object.assign({}, axisDefaults, config.yAxis || {});
+    config.yAxis = withDefaults(config.yAxis);
   }
-  config.xAxis = Object.assign({}, axisDefaults, config.xAxis || {});
+  config.xAxis = withDefaults(config.xAxis);
   config.legend = Object.assign({ itemStyle: { fontSize: '12px', fontWeight: '600', color: tc.text }, itemHoverStyle: { color: tc.text } }, config.legend || {});
   _charts[id] = Highcharts.chart(id, config);
   labelChart(_charts[id]);
@@ -249,11 +258,11 @@ function renderParticipation(data) {
   const hasMat = matStudents.some(v => v != null);
 
   const yAxisArr = [{ title: { text: 'Брой училища' }, min: 0 }];
-  const seriesArr = [{ name: 'Брой училища', data: schoolCount, yAxis: 0, color: '#2980b9' }];
+  const seriesArr = [{ name: 'Брой училища', data: schoolCount, yAxis: 0, color: ink('chart-3') }];
   if (hasBel || hasMat) {
     yAxisArr.push({ title: { text: 'Брой ученици' }, min: 0, opposite: true });
-    if (hasBel) seriesArr.push({ name: bLabel, data: belStudents, yAxis: 1, color: '#27ae60' });
-    if (hasMat) seriesArr.push({ name: mLabel, data: matStudents, yAxis: 1, color: '#e67e22' });
+    if (hasBel) seriesArr.push({ name: bLabel, data: belStudents, yAxis: 1, color: ink('chart-bel') });
+    if (hasMat) seriesArr.push({ name: mLabel, data: matStudents, yAxis: 1, color: ink('chart-mat') });
   }
   chart('chart-participation', {
     chart: { height: 360 },
@@ -289,8 +298,8 @@ function renderYearOverYear(data) {
     tooltip: { valueDecimals: 2, shared: true },
     plotOptions: { column: { grouping: true } },
     series: [
-      { name: bLabel, data: bel, color: 'rgba(39,174,96,0.75)', negativeColor: 'rgba(192,57,43,0.75)' },
-      { name: mLabel, data: mat, color: 'rgba(52,152,219,0.75)', negativeColor: 'rgba(230,126,34,0.75)' }
+      { name: bLabel, data: bel, color: ink('chart-bel') },
+      { name: mLabel, data: mat, color: ink('chart-mat') }
     ]
   });
 }
@@ -304,11 +313,11 @@ function renderPercentileFan(data) {
     yAxis: { title: { text: null }, min: yb.min, max: yb.max },
     tooltip: { valueDecimals: 2, shared: true },
     series: [
-      { name: 'P90', data: p90, color: '#2980b9', dashStyle: 'ShortDash',   lineWidth: 1 },
-      { name: 'P75', data: p75, color: '#2980b9', dashStyle: 'ShortDot',    lineWidth: 1.5 },
-      { name: 'P50 (медиана)', data: p50, color: '#2980b9', dashStyle: 'Solid', lineWidth: 3 },
-      { name: 'P25', data: p25, color: '#2980b9', dashStyle: 'ShortDot',    lineWidth: 1.5 },
-      { name: 'P10', data: p10, color: '#2980b9', dashStyle: 'ShortDash',   lineWidth: 1 }
+      { name: 'P90', data: p90, color: ink('chart-1'), dashStyle: 'ShortDash',   lineWidth: 1 },
+      { name: 'P75', data: p75, color: ink('chart-1'), dashStyle: 'ShortDot',    lineWidth: 1.5 },
+      { name: 'P50 (медиана)', data: p50, color: ink('chart-1'), dashStyle: 'Solid', lineWidth: 3 },
+      { name: 'P25', data: p25, color: ink('chart-1'), dashStyle: 'ShortDot',    lineWidth: 1.5 },
+      { name: 'P10', data: p10, color: ink('chart-1'), dashStyle: 'ShortDash',   lineWidth: 1 }
     ]
   });
 }
@@ -320,7 +329,7 @@ function renderInequalityTrend(data) {
     xAxis: { categories: years },
     yAxis: { title: { text: 'Стандартно отклонение' }, min: 0 },
     tooltip: { valueDecimals: 2 },
-    series: [{ name: 'Стандартно отклонение', data: values, color: '#8e44ad', showInLegend: false }]
+    series: [{ name: 'Стандартно отклонение', data: values, color: ink('chart-5'), showInLegend: false }]
   });
 }
 
@@ -348,7 +357,7 @@ function renderCityRankings(data) {
     xAxis: { categories: rows.map(r => r.city) },
     yAxis: { title: { text: null }, min: yb.min, max: yb.max },
     tooltip: { valueDecimals: 2 },
-    series: [{ name: 'Средна оценка', data: rows.map(r => r.avg), showInLegend: false, color: 'rgba(52,152,219,0.75)' }]
+    series: [{ name: 'Средна оценка', data: rows.map(r => r.avg), showInLegend: false, color: ink('chart-1', 0.75) }]
   });
 }
 
@@ -359,7 +368,7 @@ function renderTopCityConcentration(data) {
     xAxis: { categories: rows.map(r => r.city) },
     yAxis: { title: { text: 'Брой училища' }, allowDecimals: false, min: 0 },
     tooltip: { valueDecimals: 0 },
-    series: [{ name: 'Брой в топ ' + TABLE_ROWS, data: rows.map(r => r.count), showInLegend: false, color: 'rgba(230,126,34,0.75)' }]
+    series: [{ name: 'Брой в топ ' + TABLE_ROWS, data: rows.map(r => r.count), showInLegend: false, color: ink('chart-7', 0.75) }]
   });
 }
 
@@ -372,7 +381,7 @@ function renderDistribution(data) {
     plotOptions: {
       column: { groupPadding: 0, pointPadding: 0.02, borderWidth: 0.5, animation: false }
     },
-    series: [{ name: 'Брой записи', data: values, showInLegend: false, color: 'rgba(80,160,80,0.7)' }]
+    series: [{ name: 'Брой записи', data: values, showInLegend: false, color: ink('chart-3', 0.7) }]
   });
 }
 
@@ -385,7 +394,7 @@ function renderSizeDistribution(data) {
     plotOptions: {
       column: { groupPadding: 0, pointPadding: 0.02, borderWidth: 0.5, animation: false }
     },
-    series: [{ name: 'Брой училища', data: values, showInLegend: false, color: 'rgba(155,89,182,0.7)' }]
+    series: [{ name: 'Брой училища', data: values, showInLegend: false, color: ink('chart-1', 0.7) }]
   });
 }
 
@@ -404,7 +413,7 @@ function renderBelMatScatter(data) {
       }
     },
     plotOptions: { scatter: { marker: { radius: 3, symbol: 'circle' } } },
-    series: [{ name: 'Училища', color: 'rgba(30,120,200,0.35)', data: pts }]
+    series: [{ name: 'Училища', color: ink('chart-1', 0.35), data: pts }]
   });
 }
 
@@ -443,7 +452,7 @@ function renderQuadrantScatter(data) {
     xAxis: {
       title: { text: 'Средна оценка (всички години)' },
       min: xb.min, max: xb.max,
-      plotLines: [{ value: medianAvg, color: '#999', dashStyle: 'Dot', width: 1, zIndex: 3,
+      plotLines: [{ value: medianAvg, color: ink('border-strong'), dashStyle: 'Dot', width: 1, zIndex: 3,
         label: {
           text: 'Медиана',
           rotation: 0,
@@ -455,19 +464,19 @@ function renderQuadrantScatter(data) {
     yAxis: {
       title: { text: 'Промяна (последни ' + TREND_YEARS + ' год.)' },
       min: -yAbs, max: yAbs,
-      plotLines: [{ value: 0, color: '#999', dashStyle: 'Dot', width: 1, zIndex: 3 }],
+      plotLines: [{ value: 0, color: ink('border-strong'), dashStyle: 'Dot', width: 1, zIndex: 3 }],
       plotBands: [
         {
           from: 0,
           to: yAbs,
-          color: 'rgba(39,174,96,0.04)',
-          label: { text: 'Подобрение (↑)', align: 'right', x: -10, y: 16, style: { color: '#27ae60', fontSize: '0.9em' } }
+          color: ink('success', 0.04),
+          label: { text: 'Подобрение (↑)', align: 'right', x: -10, y: 16, style: { color: ink('success'), fontSize: '0.9em' } }
         },
         {
           from: -yAbs,
           to: 0,
-          color: 'rgba(192,57,43,0.04)',
-          label: { text: 'Влошаване (↓)', align: 'right', x: -10, y: -8, style: { color: '#c0392b', fontSize: '0.9em' } }
+          color: ink('danger', 0.04),
+          label: { text: 'Влошаване (↓)', align: 'right', x: -10, y: -8, style: { color: ink('danger'), fontSize: '0.9em' } }
         }
       ]
     },
@@ -480,10 +489,10 @@ function renderQuadrantScatter(data) {
     },
     plotOptions: { scatter: { marker: { radius: 3, symbol: 'circle' } } },
     series: [
-      { name: 'Шампиони ↗',  color: 'rgba(39,174,96,0.5)',   data: champions  },
-      { name: 'Изгряващи ↖', color: 'rgba(52,152,219,0.5)',  data: rising     },
-      { name: 'В упадък ↘',  color: 'rgba(230,126,34,0.5)',  data: declining  },
-      { name: 'Проблемни ↙', color: 'rgba(192,57,43,0.5)',   data: struggling }
+      { name: 'Шампиони ↗',  color: ink('success', 0.5),   data: champions  },
+      { name: 'Изгряващи ↖', color: ink('chart-1', 0.5),  data: rising     },
+      { name: 'В упадък ↘',  color: ink('chart-7', 0.5),  data: declining  },
+      { name: 'Проблемни ↙', color: ink('danger', 0.5),   data: struggling }
     ]
   });
 }
@@ -501,7 +510,7 @@ function renderSizeScatter(data) {
       }
     },
     plotOptions: { scatter: { marker: { radius: 3, symbol: 'circle' } } },
-    series: [{ name: 'Училища', color: 'rgba(200,80,30,0.35)', data: pts, showInLegend: false }]
+    series: [{ name: 'Училища', color: ink('chart-2', 0.35), data: pts, showInLegend: false }]
   });
 }
 
@@ -517,7 +526,7 @@ function renderStabilityVsSize(data) {
       }
     },
     plotOptions: { scatter: { marker: { radius: 3, symbol: 'circle' } } },
-    series: [{ name: 'Училища', color: 'rgba(142,68,173,0.35)', data: pts, showInLegend: false }]
+    series: [{ name: 'Училища', color: ink('chart-5', 0.35), data: pts, showInLegend: false }]
   });
 }
 
@@ -536,9 +545,9 @@ function renderImprovementRate(data) {
     },
     plotOptions: { column: { stacking: 'normal', borderWidth: 0 } },
     series: [
-      { name: 'Подобрили се', data: improved, color: 'rgba(39,174,96,0.8)'   },
-      { name: 'Стабилни',     data: stable,   color: 'rgba(150,150,150,0.6)' },
-      { name: 'Влошили се',   data: declined, color: 'rgba(192,57,43,0.8)'   }
+      { name: 'Подобрили се', data: improved, color: ink('success', 0.8)   },
+      { name: 'Стабилни',     data: stable,   color: ink('chart-8', 0.6) },
+      { name: 'Влошили се',   data: declined, color: ink('danger', 0.8)   }
     ]
   });
 }
@@ -555,7 +564,7 @@ function renderRankStability(data) {
       }
     },
     plotOptions: { scatter: { marker: { radius: 3, symbol: 'circle' } } },
-    series: [{ name: 'Училища', color: 'rgba(41,128,185,0.35)', data: pts, showInLegend: false }]
+    series: [{ name: 'Училища', color: ink('chart-1', 0.35), data: pts, showInLegend: false }]
   });
 }
 
@@ -569,10 +578,10 @@ function renderSmoothedNationalTrend(data) {
     yAxis: { title: { text: null }, min: yb.min, max: yb.max },
     tooltip: { valueDecimals: 2, shared: true },
     series: [
-      { name: bLabel + ' (сурова)', data: belRaw, color: 'rgba(39,174,96,0.35)', dashStyle: 'ShortDot' },
-      { name: bLabel + ' (MA3)', data: belSmooth, color: '#27ae60', lineWidth: 3 },
-      { name: mLabel + ' (сурова)', data: matRaw, color: 'rgba(52,152,219,0.35)', dashStyle: 'ShortDot' },
-      { name: mLabel + ' (MA3)', data: matSmooth, color: '#2980b9', lineWidth: 3 }
+      { name: bLabel + ' (сурова)', data: belRaw, color: ink('chart-bel', 0.45), dashStyle: 'ShortDot' },
+      { name: bLabel + ' (MA3)', data: belSmooth, color: ink('chart-bel'), lineWidth: 3 },
+      { name: mLabel + ' (сурова)', data: matRaw, color: ink('chart-mat', 0.45), dashStyle: 'ShortDot' },
+      { name: mLabel + ' (MA3)', data: matSmooth, color: ink('chart-mat'), lineWidth: 3 }
     ]
   });
 }
@@ -589,7 +598,7 @@ function renderConfidenceVsSize(data) {
       }
     },
     plotOptions: { scatter: { marker: { radius: 3, symbol: 'circle' } } },
-    series: [{ name: 'Училища', color: 'rgba(192,57,43,0.35)', data: pts, showInLegend: false }]
+    series: [{ name: 'Училища', color: ink('danger', 0.35), data: pts, showInLegend: false }]
   });
 }
 
@@ -600,8 +609,8 @@ function renderCityConvergence(data) {
     yAxis: { title: { text: 'Точки' }, min: 0 },
     tooltip: { valueDecimals: 2, shared: true },
     series: [
-      { name: 'Разлика лидер-изоставащ', data: spread, color: '#8e44ad' },
-      { name: 'P90-P10 между градовете', data: p90p10, color: '#16a085', dashStyle: 'ShortDot' }
+      { name: 'Разлика лидер-изоставащ', data: spread, color: ink('chart-5') },
+      { name: 'P90-P10 между градовете', data: p90p10, color: ink('chart-3'), dashStyle: 'ShortDot' }
     ]
   });
 }
@@ -613,7 +622,7 @@ function renderSubjectProfileStability(data) {
     chart: { type: 'scatter' },
     xAxis: {
       title: { text: 'Средна разлика ' + t.bShort + ' - ' + t.mShort },
-      plotLines: [{ value: 0, color: '#999', dashStyle: 'Dot', width: 1, zIndex: 3 }]
+      plotLines: [{ value: 0, color: ink('border-strong'), dashStyle: 'Dot', width: 1, zIndex: 3 }]
     },
     yAxis: { title: { text: 'σ на разликата' }, min: 0 },
     tooltip: {
@@ -622,7 +631,7 @@ function renderSubjectProfileStability(data) {
       }
     },
     plotOptions: { scatter: { marker: { radius: 3, symbol: 'circle' } } },
-    series: [{ name: 'Училища', color: 'rgba(52,73,94,0.35)', data: pts, showInLegend: false }]
+    series: [{ name: 'Училища', color: ink('chart-1', 0.35), data: pts, showInLegend: false }]
   });
 }
 
@@ -633,7 +642,7 @@ function renderCityInequalityIndex(data) {
     xAxis: { categories: rows.map(r => r.city) },
     yAxis: { title: { text: 'P90-P10' }, min: 0 },
     tooltip: { valueDecimals: 2 },
-    series: [{ name: 'Неравенство', data: rows.map(r => r.spread), showInLegend: false, color: 'rgba(142,68,173,0.7)' }]
+    series: [{ name: 'Неравенство', data: rows.map(r => r.spread), showInLegend: false, color: ink('chart-5', 0.7) }]
   });
 }
 
@@ -979,7 +988,8 @@ async function activate(grade) {
 
 Highcharts.setOptions({
   accessibility: { enabled: false },
-  chart: { style: { fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' } },
+  plotOptions: { column: { borderRadius: 0, borderWidth: 0 }, bar: { borderRadius: 0, borderWidth: 0 } },
+  chart: { style: { fontFamily: token('--font-sans', 'sans-serif') } },
   xAxis: {
     labels: { style: { fontSize: '12px' } },
     title:  { style: { fontSize: '12px' } }

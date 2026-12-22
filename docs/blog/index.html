@@ -9,11 +9,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; font-src 'self'; frame-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0e16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16211d" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-7.png">
-  <link rel="preload" href="../fonts/inter/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/sofia-sans/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/site.css">
   <link rel="stylesheet" href="../css/blog.css">
   <script src="../js/theme.js"></script>
@@ -111,7 +111,7 @@
   <header class="site-header">
     <div class="container container--wide site-header__inner">
       <a class="brand" href="../" aria-label="НВО и ДЗИ - начало">
-        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+        <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
         <span>НВО <span class="brand__and">и</span> ДЗИ</span>
       </a>
       <nav class="site-nav" aria-label="Основна навигация">
@@ -184,13 +184,12 @@
   </header>
 
 
-  <main id="main" class="container page">
-    <section class="blog-home">
+  <main id="main" class="container page sheet blog-home">
       <nav class="breadcrumbs" aria-label="Път">
         <ol><li><a href="../">Начало</a></li><li><span aria-current="page">Блог</span></li></ol>
       </nav>
       <header class="page-head">
-        <p class="page-head__eyebrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg> 7 статии</p>
+        <p class="page-head__eyebrow">7 статии</p>
         <h1 class="page-head__title">Блог</h1>
         <p class="page-head__lead">Анализи и наблюдения върху резултатите от НВО и ДЗИ, базирани на отворените данни на МОН. Разглеждаме тенденциите, класациите и сравненията между училищата, които не се виждат на пръв поглед зад сухите таблици.</p>
       </header>
@@ -199,7 +198,7 @@
         <a class="post-card" href="letvata-pada-no-ne-za-vsichki-2026/">
           <div class="post-card-meta">
             <time class="post-card-date" datetime="2026-08-07">7 август 2026</time>
-            <span class="post-tag">Класирания · 7 клас</span>
+            <span>Класирания · 7 клас</span>
           </div>
           <h2 class="post-card-title">Летвата пада, но не за всички</h2>
           <p class="post-card-excerpt">Данните от четирите класирания в София показват за кого реално се изплаща търпението. Докато в елитните гимназии летвата пада с едва 5 точки, в средния ешелон сривът достига 36. Разберете каква е механиката зад тази драстична разлика.</p>
@@ -211,7 +210,7 @@
         <a class="post-card" href="priem-2026-osem-grada/">
           <div class="post-card-meta">
             <time class="post-card-date" datetime="2026-07-31">31 юли 2026</time>
-            <span class="post-tag">Прием · 7 клас</span>
+            <span>Прием · 7 клас</span>
           </div>
           <h2 class="post-card-title">Прием 2026 в осем града</h2>
           <p class="post-card-excerpt">Равносметката след трето класиране: защо половината паралелки вече не могат да се сравняват с миналогодишните, колко от спада в баловете се дължи на трудната математика и защо този път чакането определено си заслужаваше.</p>
@@ -223,7 +222,7 @@
         <a class="post-card" href="pleven-gimnazii-2026/">
           <div class="post-card-meta">
             <time class="post-card-date" datetime="2026-07-22">22 юли 2026</time>
-            <span class="post-tag">Град по град · 7 клас</span>
+            <span>Град по град · 7 клас</span>
           </div>
           <h2 class="post-card-title">Трите гимназии на Плевен</h2>
           <p class="post-card-excerpt">Личен поглед към приема след 7. клас в родния ми град: защо целият град се крепи на едно училище, защо в Математическата гимназия профилът по математика е най-лесен за влизане и как в елитните класове до отличника седи дете, прието на косъм.</p>
@@ -235,7 +234,7 @@
         <a class="post-card" href="kak-da-chetem-balovete/">
           <div class="post-card-meta">
             <time class="post-card-date" datetime="2026-07-17">17 юли 2026</time>
-            <span class="post-tag">Ръководство · 7 клас</span>
+            <span>Ръководство · 7 клас</span>
           </div>
           <h2 class="post-card-title">Как да четем баловете</h2>
           <p class="post-card-excerpt">Кратко ръководство за родители: как се формира балът, защо само минималният бал има значение (и защо максималният подвежда), какво реално се случва на второ и трето класиране и къде е границата на това, което статистиката може да ни каже.</p>
@@ -247,7 +246,7 @@
         <a class="post-card" href="chastni-uchilishta-kohorti-2026/">
           <div class="post-card-meta">
             <time class="post-card-date" datetime="2026-07-08">8 юли 2026</time>
-            <span class="post-tag">Частни училища</span>
+            <span>Частни училища</span>
           </div>
           <h2 class="post-card-title">Как се движат учениците в частните училища</h2>
           <p class="post-card-excerpt">Проследяваме едни и същи випуски от 4. до 12. клас (2018-2026): продължава ли да расте частният сектор, има ли &quot;изтичане&quot; на ученици към държавните училища и как бързото разрастване на випуска се отразява върху мястото в класациите.</p>
@@ -259,7 +258,7 @@
         <a class="post-card" href="priem-7-klas-sofia-2025/">
           <div class="post-card-meta">
             <time class="post-card-date" datetime="2026-06-16">16 юни 2026</time>
-            <span class="post-tag">Прием · 7 клас</span>
+            <span>Прием · 7 клас</span>
           </div>
           <h2 class="post-card-title">Къде е най-високата летва за прием след 7 клас</h2>
           <p class="post-card-excerpt">Балове, профили и конкуренция в София (2023-2025): кои са най-желаните паралелки, кои направления държат най-висок праг за прием, как се променя конкуренцията и каква е реалната разлика между момчета и момичета.</p>
@@ -271,7 +270,7 @@
         <a class="post-card" href="dzi-analiz-2026/">
           <div class="post-card-meta">
             <time class="post-card-date" datetime="2026-06-13">13 юни 2026</time>
-            <span class="post-tag">ДЗИ · 12 клас</span>
+            <span>ДЗИ · 12 клас</span>
           </div>
           <h2 class="post-card-title">Девет години ДЗИ на една страница</h2>
           <p class="post-card-excerpt">Какво се промени (и какво не) между 2018 и 2026 г.: националната &quot;V&quot;-крива след пандемията, частни срещу държавни училища, традиционните отличници на върха и дъното, както и все по-отчетливото неравенство в образованието по региони.</p>
@@ -282,14 +281,13 @@
         </a>
       </div>
       <p class="muted">Следват още анализи - за НВО на национално ниво, избора на гимназия и други теми.</p>
-    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container container--wide site-footer__grid">
       <div class="site-footer__about">
         <a class="brand" href="../">
-          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 0v24M0 12h24" style="stroke:var(--bg)" stroke-width="1" stroke-linecap="butt"/><g style="fill:var(--bg)" stroke="none" font-size="9.2" font-weight="800" text-anchor="middle" letter-spacing="-0.3"><text x="5.9" y="9.3">4</text><text x="18" y="9.3">7</text><text x="5.8" y="21.2">10</text><text x="17.8" y="21.2">12</text></g></svg></span>
           <span>НВО <span class="brand__and">и</span> ДЗИ</span>
         </a>
         <p>Резултатите от НВО и ДЗИ за всички училища в България - графики, класации и статистики по отворените данни на МОН.</p>

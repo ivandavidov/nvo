@@ -65,6 +65,7 @@
     <div class="container container--wide" id="history-slot"></div>
 
     <section class="container container--wide grade-hero">
+      <span class="grade-hero__num" aria-hidden="true">{{grade}}</span>
       <div class="grade-hero__text">
         <p class="page-head__eyebrow">{{examLong}} · {{displayFrom}}-{{latestYear}}</p>
         <h1 class="page-head__title">{{title}}</h1>
@@ -82,13 +83,13 @@
         </label>
       </div>
       <div class="grade-hero__links">
-        <a class="chip" href="{{latestYear}}/" data-national>{{#icon}}trophy{{/icon}} <span><span class="chip__long">Национална класация</span><span class="chip__short">Класация</span> <span data-national-year>{{latestYear}}</span></span></a>
+        <a class="chip" href="{{latestYear}}/" data-national><span><span class="chip__long">Национална класация</span><span class="chip__short">Класация</span> <span data-national-year>{{latestYear}}</span></span></a>
 {{#hasBalove}}
-        <a class="chip" href="balove/">{{#icon}}target{{/icon}} <span>Балове<span class="chip__long"> по паралелки</span></span></a>
+        <a class="chip" href="balove/"><span>Балове<span class="chip__long"> по паралелки</span></span></a>
 {{/hasBalove}}
-        <a class="chip" href="../stats/?grade={{grade}}">{{#icon}}pie{{/icon}} Статистика</a>
+        <a class="chip" href="../stats/?grade={{grade}}">Статистика</a>
         <details class="year-links" data-popover>
-          <summary class="chip">{{#icon}}calendar{{/icon}} <span class="chip__long">Класации по години</span><span class="chip__short">По години</span><span class="menu-button__caret">{{#icon}}chevron-down{{/icon}}</span></summary>
+          <summary class="chip"><span class="chip__long">Класации по години</span><span class="chip__short">По години</span><span class="menu-button__caret">{{#icon}}chevron-down{{/icon}}</span></summary>
           <div class="year-links__panel">
 {{#rankingYears}}
             <a href="{{.}}/">{{.}}</a>
