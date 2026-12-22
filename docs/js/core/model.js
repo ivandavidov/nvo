@@ -122,15 +122,6 @@ export function buildModel(grade, raw, opts = {}) {
   const totalYears = exportEnd - start;
   const numYears = timeTravelYear ? lastYear - displayRange(cfg.grade, lastYear, true).from + 1 : totalYears;
 
-  // disableEntries
-  (cfg.disabledEntries || []).forEach((idx) => {
-    const school = s[idx];
-    school.b[school.b.length - 1] = null;
-    school.m[school.m.length - 1] = null;
-    school.bu[school.bu.length - 1] = null;
-    school.mu[school.mu.length - 1] = null;
-  });
-
   computeSchoolMedians(s);
 
   return {
@@ -328,10 +319,21 @@ export function findCityForSchool(model, index) {
   return null;
 }
 
-export function findSchoolIndexByCode(model, code) {
-  if (!code) {
+/**
+ * Сменени от МОН кодове: старият → актуалният, за да работят линковете със стария код.
+ * Същото като CODE_ALIASES в NvoDziNormalizer.java.
+ */
+const CODE_ALIASES = new Map([
+  ['1000340', '1000005'], // ОУ "Иван Вазов", Кюстендил
+  ['1002450', '1002451'] // ПГ, Бобов дол
+]);
+
+/** Индексът на училището с този код (и със стария му код), или -1. */
+export function findSchoolIndexByCode(model, schoolCode) {
+  if (!schoolCode) {
     return -1;
   }
+  const code = CODE_ALIASES.get(schoolCode) || schoolCode;
   const { s } = model;
   for (let i = 0; i < s.length; i++) {
     if (s[i] && s[i].c === code) {

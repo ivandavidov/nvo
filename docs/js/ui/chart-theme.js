@@ -70,7 +70,8 @@ function drawPaper(chart, paper) {
   const yearStep = years.length > 1 ? chart.xAxis[0].toPixels(1) - chart.xAxis[0].toPixels(0) : w;
   const cell = paper === 'squares' ? 20 : 30;
   const tickStep = ticks[1] - ticks[0];
-  const row = tickStep / Math.max(1, Math.round(tickStep / cell));
+  // На 1, 2, 4, 5 или 10 части - редовете да са на кръгли стойности (не на 3,33 точки).
+  const row = tickStep / [1, 2, 4, 5, 10].reduce((a, n) => (Math.abs(tickStep / n - cell) < Math.abs(tickStep / a - cell) ? n : a));
   const path = [];
   const crisp = (v) => Math.round(v) + 0.5;
   for (let y = ticks[0]; y <= y0 + h + 0.5; y += row) {
@@ -124,6 +125,7 @@ export function lineOptions({ height = 380, min, max, categories = [], paper } =
       ceiling: max,
       gridLineColor: grid,
       gridLineWidth: paper ? 0 : 1,
+      tickPixelInterval: 71.5, // под 72: полето е с 1px по-ниско от преди и иначе стъпката прескача от 5 на 10 точки
       labels: { style: { color: muted, fontSize: '12px' } }
     },
     tooltip: {

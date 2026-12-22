@@ -58,7 +58,6 @@ const DEFAULTS = {
   csvHeaderMat: 'МАТ',
   csvHeaderB: 'Б',
   csvHeaderM: 'М',
-  disabledEntries: [],
   exam: 'НВО',
   subjectB: 'БЕЛ',
   subjectM: 'МАТ',
@@ -126,7 +125,6 @@ export function gradeConfig(grade) {
   }
   const cfg = Object.assign({}, DEFAULTS, OVERRIDES[g]);
   cfg.grade = g;
-  cfg.disabledEntries = cfg.disabledEntries.slice();
   cfg.defaultSchools = cfg.defaultSchools.slice();
   cfg.defaultAverages = cfg.defaultAverages.slice();
   cfg.exportPrefixBel = cfg.exportPrefixBel || cfg.exportPrefix + '-bel';

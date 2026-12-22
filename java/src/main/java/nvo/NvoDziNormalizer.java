@@ -128,7 +128,8 @@ public class NvoDziNormalizer {
     /**
      * Смени на код от МОН, потвърдени ръчно в регистъра на МОН: старият код → актуалният.
      * Историята на училището се обединява под актуалния код (старият профил пренасочва - вж.
-     * SchoolPageGenerator.LEGACY_REDIRECTS). Добавяй само след потвърждение.
+     * SchoolPageGenerator.LEGACY_REDIRECTS), а линковете ?s= / ?school= със стария код се познават
+     * от CODE_ALIASES в docs/js/core/model.js - трите места се допълват заедно. Добавяй само след потвърждение.
      */
     private static final Map<String, String> CODE_ALIASES = Map.of(
             "1000340", "1000005",   // ОУ "Иван Вазов", Кюстендил - потвърдено 2026-10-18
