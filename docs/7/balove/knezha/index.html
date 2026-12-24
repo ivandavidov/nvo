@@ -169,9 +169,14 @@
               <option value="">- Изберете паралелка -</option>
             </select>
           </label>
-          <label class="switch balove-filters__gender">
-            <input type="checkbox" id="gender-toggle"> Разбивка по пол за последната година
-          </label>
+          <div class="field balove-filters__gender">
+            <span class="field__label" id="detail-gender-label">Пол</span>
+            <div class="seg balove-gender" id="detail-gender" role="group" aria-labelledby="detail-gender-label">
+              <button type="button" data-view="" aria-pressed="true">Всички</button>
+              <button type="button" data-view="m" aria-pressed="false">Момчета</button>
+              <button type="button" data-view="f" aria-pressed="false">Момичета</button>
+            </div>
+          </div>
         </div>
         <details class="disclosure disclosure--plain">
           <summary>Как работи тази секция?</summary>
@@ -179,7 +184,9 @@
             <p>Тази секция показва минималните и максималните балове по класирания за избрано училище и паралелка през последните години. Ако изберете "Всички паралелки", таблицата и графиките обобщават всички паралелки в училището и помагат да видите картината за цялото училище.</p>
             <ul>
               <li>Изберете училище и паралелка, за да видите конкретните данни.</li>
-              <li>Отметката за пол добавя по-подробна разбивка за последната година.</li>
+              <li>За всяко класиране таблицата показва три реда: "общо" - на всички приети, "момчета" и "момичета" - само на приетите от този пол. Тире значи, че в данните няма такъв бал.</li>
+              <li>"Пол" откроява редовете за момчета или за момичета и оставя в графиките само техните балове; "Всички" показва и двата пола.</li>
+              <li>За някои години и паралелки няма данни по пол - тогава има само общ бал и това е написано над таблицата.</li>
               <li>Графиките показват както промяната по години, така и разликите между отделните класирания.</li>
               <li>Ако училището е преименувало паралелка или е сменило профила ѝ, данните от предишните години се показват под новото ѝ име.</li>
             </ul>
@@ -195,6 +202,7 @@
             <h3 class="balove-detail__school" id="detail-school-name"></h3>
             <a class="btn btn--sm" id="detail-profile" title="Резултати от НВО и ДЗИ, места в класациите и графики" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 10 12 4l10 6"/><path d="M5 10v10M19 10v10M3 20h18M10 20v-5h4v5"/></svg> Профил на училището</a>
           </div>
+          <p class="balove-detail__gender muted text-sm" id="detail-gender-note" hidden></p>
           <div class="table-wrap"><table class="data-table data-table--compact balove-detail__table" id="detail-table"></table></div>
           <div class="balove-charts">
             <figure class="chart-frame"><div class="chart" id="trend-chart"></div></figure>
@@ -265,7 +273,7 @@
             </label>
             <p class="bal__result" id="bal-result" aria-live="polite"></p>
           </div>
-          <p class="bal__hint muted text-sm" id="bal-hint">Въведете своя бал, за да видите за кои паралелки стига спрямо минималните балове от 2026. Формулата, по която го смятате, определяте вие - сравнението е само по крайния резултат, а не по формулата на всяка паралелка. Минималните балове са общи за момчета и момичета - за този град няма данни по пол за 2026. Балът се пази само на това устройство.</p>
+          <p class="bal__hint muted text-sm" id="bal-hint"><span class="bal__note">Въведете своя бал, за да видите за кои паралелки стига спрямо минималните балове от 2026. Формулата, по която го смятате, определяте вие - сравнението е само по крайния резултат, а не по формулата на всяка паралелка. Балът се пази само на това устройство.</span><span class="bal__by-gender"><span>Минималните балове са общи за момчета и момичета - за този град няма данни по пол за 2026.</span></span></p>
         </div>
         <details class="disclosure disclosure--plain">
           <summary>Как работи тази секция?</summary>

@@ -2512,7 +2512,14 @@
   .balove-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-4); }
   .balove-filters__school { flex: 1 1 280px; }
   .balove-filters__profile { flex: 1 1 280px; }
-  .balove-filters__gender { min-height: 40px; }
+  /* "Пол" - колкото полетата до него (40 px); на телефон - на цял ред, три равни колони. */
+  .balove-filters__gender { flex: 0 0 auto; max-width: 100%; }
+  .balove-gender > button { height: 32px; }
+  @media (max-width: 640px) {
+    .balove-filters__gender { flex: 1 1 100%; }
+    .field > .balove-gender { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-self: stretch; }
+    .balove-gender > button { justify-content: center; padding: 0 0.35rem; }
+  }
   .balove-filters .combo__list { max-height: min(460px, 60vh); }
   /* Името на избраното училище и връзката към профила му - на един ред; на телефон връзката е под името, на цял ред. */
   .balove-detail__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-3); }
@@ -2526,6 +2533,18 @@
   .balove-detail__table .col-klass { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: inset -1px 0 0 var(--border); }
   .balove-detail__table thead .col-klass { z-index: 3; background: var(--surface-2); }
   .balove-detail__table tbody tr:hover .col-klass { background: var(--surface-2); }
+  /* С данни по пол всяко класиране е група от три реда (общо, момчета, момичета) - линия има само между групите. */
+  .balove-detail__table--gender tbody td { border-bottom: 0; }
+  .balove-detail__table--gender .klass-start:not(:first-child) td { border-top: 1px solid var(--border-strong); }
+  .balove-detail__table--gender .klass-gender .col-klass { color: var(--text-2); }
+  /* Избран пол: редовете му са откроени, другите - приглушени. Само цветове - нищо, което мести таблицата. */
+  .balove-detail__table--gender:is([data-view="m"], [data-view="f"]) tbody tr td { color: var(--text-3); }
+  .balove-detail__table--gender:is([data-view="m"], [data-view="f"]) tbody strong { color: var(--text); }
+  .balove-detail__table--gender[data-view="m"] tbody tr[data-gender="m"] td,
+  .balove-detail__table--gender[data-view="f"] tbody tr[data-gender="f"] td { background: var(--row-selected); color: var(--text); }
+  .gender-dot { display: inline-block; width: 8px; height: 8px; margin-right: 0.4rem; border-radius: 50%; }
+  .gender-dot--m { background: var(--chart-6); }
+  .gender-dot--f { border-radius: 1px; background: var(--chart-4); transform: rotate(45deg); }   /* ромб - като точките в графиката */
   .balove-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
   .balove-charts .chart { min-height: 290px; }
   @media (max-width: 900px) { .balove-charts { grid-template-columns: minmax(0, 1fr); } } /* виж .compare__charts */
@@ -2737,6 +2756,10 @@
   .bal__summary, .bal__note { display: block; }
   .bal__summary { color: var(--text); font-size: var(--fs-md); }
   .bal__note { margin-top: 2px; }
+  /* Вариантите на текста за всеки пол - един върху друг; мястото е за най-дългия, вижда се избраният. */
+  .bal__by-gender { display: grid; }
+  .bal__by-gender > span { grid-area: 1 / 1; min-width: 0; }
+  .bal__by-gender > .is-off { visibility: hidden; }
 
   .balove-hub__search { width: min(320px, 100%); }
   .balove-hub__tier { margin-top: var(--sp-8); }

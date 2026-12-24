@@ -8,6 +8,8 @@ import java.util.Comparator;
 public class RuoPage {
 
     private static final String OUTPUT_BASE = ProjectConfig.DOCS_DIR + "7/" + ProjectConfig.RUO_DIR_NAME + "/";
+    /** Колко години показва "Детайли за паралелка" - като YEARS_TO_SHOW в js/pages/balove.js. */
+    private static final int DETAIL_YEARS = 4;
 
     public static void main(String... args) throws Exception {
         if (args.length == 0) {
@@ -73,7 +75,12 @@ public class RuoPage {
         ctx.put("citySlug", hrefName);
         ctx.put("latestYear", latestYear);
         // Изборът "Пол" до "Моят бал" - само когато за последната година има данни по пол.
-        ctx.put("hasGender", api.getAsJsonObject("coverage").getAsJsonObject("" + latestYear).get("gender").getAsBoolean());
+        com.google.gson.JsonObject coverage = api.getAsJsonObject("coverage");
+        ctx.put("hasGender", coverage.getAsJsonObject("" + latestYear).get("gender").getAsBoolean());
+        // Изборът "Пол" в "Детайли за паралелка" - когато някоя от показаните години има данни по пол.
+        ctx.put("hasGenderYears", java.util.stream.IntStream
+                .range(Math.max(0, years.size() - DETAIL_YEARS), years.size())
+                .anyMatch(i -> coverage.getAsJsonObject(years.get(i).getAsString()).get("gender").getAsBoolean()));
         // Експортът - меню "Изтеглете ▾" вдясно (CSV и PDF се правят от api/v1/balove/{град}.json).
         ctx.put("exportMenu", nvo.site.ExportMenu.html("Данни за " + cityName, java.util.List.of(
                 nvo.site.ExportMenu.Item.action("csv", "Таблица за Excel · всички години", "balove-csv"),
