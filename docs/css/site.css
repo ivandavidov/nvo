@@ -65,6 +65,8 @@
   :root {
     /* Икони като CSS маска за повтарящите се елементи в големите таблици (без SVG възли на ред). */
     --ci-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+    --ci-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z'/%3E%3C/svg%3E");
+    --ci-star-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z'/%3E%3C/svg%3E");
     --ci-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     --ci-globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'/%3E%3C/svg%3E");
     --ci-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E");
@@ -2551,8 +2553,9 @@
   .balove-overview { margin-top: var(--sp-8); }
   .balove-overview__search { width: min(340px, 100%); }
   .balove-overview .table-wrap { container-type: inline-size; }
-  .balove-overview__table { table-layout: fixed; min-width: 760px; }
-  .balove-overview__table .col-num { width: 2.75rem; padding-inline: 0.4rem 0.5rem; }
+  /* --num-w: колоната с номера и звездичката - едно до друго; в компактния изглед звездичката е под номера. */
+  .balove-overview__table { --num-w: 4.5rem; table-layout: fixed; min-width: 760px; }
+  .balove-overview__table .col-num { width: var(--num-w); padding-inline: 0.4rem 0.5rem; }
   .balove-overview__table .col-school { width: 13rem; }
   .balove-overview__table .col-score { width: 6rem; }
   .balove-overview__table .col-trend { width: 4.5rem; }
@@ -2571,12 +2574,12 @@
   .balove-overview__table .col-num,
   .balove-overview__table .col-profile { position: sticky; z-index: 1; background: var(--surface); }
   .balove-overview__table .col-num { left: 0; }
-  .balove-overview__table .col-profile { left: 2.75rem; box-shadow: inset -1px 0 0 var(--border); }
+  .balove-overview__table .col-profile { left: var(--num-w); box-shadow: inset -1px 0 0 var(--border); }
   /* Компактен изглед (под 1024 px, balove.js): училище и паралелка са една колона с два реда.
      На тесен екран колоната е точно колкото № + тя + последната година да се виждат без скрол
      настрани (най-малко 9rem); щом всички колони се събират - поема цялото свободно място. */
-  .balove-overview__table--compact { width: 100%; min-width: 0; }
-  .balove-overview__table--compact th.col-profile { width: max(9rem, calc(100cqw - 2.75rem - 6rem)); }
+  .balove-overview__table--compact { --num-w: 2.75rem; width: 100%; min-width: 0; }
+  .balove-overview__table--compact th.col-profile { width: max(9rem, calc(100cqw - var(--num-w) - 6rem)); }
   @container (min-width: 40rem) {
     .balove-overview__table--compact th.col-profile { width: auto; }
   }
@@ -2729,9 +2732,10 @@
   /* 320 px: по-тесни № (2.5rem) и "Мин. 26" (5.5rem) и по-малки отстъпи - таблицата се събира
      цялата, без скрол настрани, а "Математически" не се пренася по средата. */
   @container (max-width: 19.99rem) {
-    .balove-overview__table--compact.balove-overview__table--bal .col-num { width: 2.5rem; padding-inline: 0.3rem 0.4rem; }
-    .balove-overview__table--compact.balove-overview__table--bal .col-profile { left: 2.5rem; padding-inline: 0.5rem; }
-    .balove-overview__table--compact.balove-overview__table--bal th.col-profile { width: max(7.75rem, calc(100cqw - 2.5rem - 5.5rem)); }
+    .balove-overview__table--compact.balove-overview__table--bal { --num-w: 2.5rem; }
+    .balove-overview__table--compact.balove-overview__table--bal .col-num { padding-inline: 0.3rem 0.4rem; }
+    .balove-overview__table--compact.balove-overview__table--bal .col-profile { padding-inline: 0.5rem; }
+    .balove-overview__table--compact.balove-overview__table--bal th.col-profile { width: max(7.75rem, calc(100cqw - var(--num-w) - 5.5rem)); }
     .balove-overview__table--compact.balove-overview__table--bal .col-score { width: 5.5rem; padding-inline: 0.5rem; }
     .balove-overview__table--bal .th-gender { font-size: 0.65rem; }
   }
@@ -2752,6 +2756,51 @@
   }
   .balove-overview__table tbody tr.ov-group:hover { background: none; }
   .balove-overview__table .ov-group--sep th { border-top: 3px solid var(--border-strong); }
+  /* "Моят списък": лентата над таблицата - изгледът и до него подсказката или "Изчистете списъка" в
+     една и съща клетка, за да не мърда таблицата при смяната. Телефон: двата изгледа са равни
+     колони, под тях - клетката на цял ред. */
+  .ov-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); }
+  .ov-bar__view > button { font-variant-numeric: tabular-nums; }
+  .ov-bar__side { display: grid; align-items: center; justify-items: end; }
+  .ov-bar__side > * { grid-area: 1 / 1; min-width: 0; }
+  .ov-bar__side > .is-off { visibility: hidden; }
+  .ov-bar__hint { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; }
+  .ov-bar__hint svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 0.15em; }
+  @media (max-width: 640px) {
+    .ov-bar { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .ov-bar__view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ov-bar__view > button { height: 34px; justify-content: center; padding-inline: var(--sp-1); }
+    .ov-bar__side { min-height: 40px; justify-items: stretch; }
+    .ov-bar__clear { --btn-h: 40px; }
+  }
+  /* Звездичката на реда. Натиска се цялата клетка с номера (::after): ако пръстът пропусне малката
+     звездичка, не бива да се отворят детайлите - те местят страницата нагоре. */
+  .star-toggle {
+    --ci: var(--ci-star);
+    --ci-size: 18px;
+    display: inline-grid;
+    place-items: center;
+    margin-left: 0.4rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
+    color: var(--text-4);
+    vertical-align: -0.25em;
+  }
+  .star-toggle::after { content: ""; position: absolute; inset: 0; }
+  .star-toggle:hover, .star-toggle[aria-pressed="true"] { color: var(--primary); }
+  .star-toggle[aria-pressed="true"] { --ci: var(--ci-star-on); }
+  /* "#" стои над номерата, не над звездичките. */
+  .balove-overview__table:not(.balove-overview__table--compact) th.col-num { padding-right: calc(0.5rem + 18px + 0.4rem); }
+  .balove-overview__table--compact .star-toggle { display: grid; margin: 4px 0 0 auto; }
+  /* Махната в "Моят списък": редът остава на място до следващото показване - връща се със същата звездичка. */
+  .balove-overview__table .is-unlisted :is(.clip, .ov-school, .ov-profile) { color: var(--text-3); text-decoration: line-through; }
+  .ov-note { display: block; margin-top: 2px; color: var(--warning); font-size: var(--fs-xs); line-height: 1.35; white-space: normal; }
+  /* Съобщенията на "Моят списък" са широки колкото видимата част на таблицата (без бал на телефон тя
+     се плъзга настрани) - иначе бутонът в тях остава извън екрана. */
+  .balove-overview__table .ov-message { overflow: visible; white-space: normal; }
+  .ov-message > div { position: sticky; left: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); width: calc(100cqw - 1.5rem); }
   /* Над таблицата: обобщението (числата) и бележката под него. */
   .bal__summary, .bal__note { display: block; }
   .bal__summary { color: var(--text); font-size: var(--fs-md); }

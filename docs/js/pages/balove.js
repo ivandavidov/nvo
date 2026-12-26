@@ -2,13 +2,15 @@
 // (глобални ruoYears и ruoSchools, зареждат се преди този модул).
 // Логиката е пренесена 1:1 от стария шаблон на RuoPage; състоянието е в адреса
 // (?school=&profile=). "Моят бал" и "Пол" (core/bal.js) не е в адреса - пази се само в
-// localStorage, за да не стига до анализите.
+// localStorage, за да не стига до анализите. Там е и "Моят списък" (core/bal-list.js) - паралелките,
+// отбелязани със звездичка.
 import { icon } from '../ui/icons.js';
 import { esc } from '../ui/dom.js';
 import { searchKey, expandAbbreviations } from '../ui/search-text.js';
 import { createCombobox } from '../ui/combobox.js';
 import { whenHighcharts, lineOptions, createChart, token, onThemeChange } from '../ui/chart-theme.js';
 import { rememberCity } from '../core/city-memory.js';
+import { readList, saveList, resolveItem } from '../core/bal-list.js';
 import { MIN_BAL, MAX_BAL, MAX_NVO, FORMULAS, GRADE_POINTS, GENDERS, parseScore, balFromParts, yearView, reach, readSavedBal, saveBal } from '../core/bal.js';
 
 const YEARS_TO_SHOW = 4;
@@ -37,9 +39,11 @@ const state = {
   filter: '',
   bal: null,          // "Моят бал" (число) или null
   balGender: '',      // "Пол" до "Моят бал": '' (без значение), 'm' или 'f' - по него е "Топ паралелки"
-  reachOnly: false    // само паралелките в обсега на бала
+  reachOnly: false,   // само паралелките в обсега на бала
+  listOnly: false     // "Моят списък" - само отбелязаните със звездичка
 };
 let overviewRows = [];
+let missingRows = [];   // от списъка, но вече ги няма в данните - виждат се само в "Моят списък"
 let trendChart = null;
 let klasiraneCharts = [];
 
@@ -56,6 +60,10 @@ const el = {
   thead: document.getElementById('overview-thead'),
   tbody: document.getElementById('overview-tbody'),
   search: document.getElementById('overview-search'),
+  listView: document.getElementById('list-view'),
+  listCount: document.getElementById('list-count'),
+  listClear: document.getElementById('list-clear'),
+  listHint: document.querySelector('.ov-bar__hint'),
   balInput: document.getElementById('bal-input'),
   balClear: document.getElementById('bal-clear'),
   balOnly: document.getElementById('bal-only'),
@@ -513,13 +521,15 @@ function renderCharts(d, label) {
 
 /* ---------------- Класация на паралелките ---------------- */
 
+const rowKey = (code, pcode) => code + '/' + pcode;
+
 function buildOverviewRows() {
   const rows = [];
   Object.keys(schools).forEach((code) => {
     const school = schools[code];
     Object.keys(school.p).forEach((pcode) => {
       const d = visibleData(school.p[pcode].d);
-      rows.push({ code, pcode, school: school.n, schoolFull: school.f, profile: school.p[pcode].n, d, views: [], yearMins: [], trend: '', reach: null,
+      rows.push({ key: rowKey(code, pcode), code, pcode, school: school.n, schoolFull: school.f, profile: school.p[pcode].n, d, views: [], yearMins: [], trend: '', reach: null,
         hay: searchKey(school.n + ' ' + school.f + ' ' + school.p[pcode].n + ' ' + expandAbbreviations(school.n + ' ' + school.f)) });
     });
   });
@@ -528,7 +538,7 @@ function buildOverviewRows() {
 
 /** Минимумите на 1-во класиране и трендът на всеки ред - според избрания пол. */
 function applyGenderToRows() {
-  overviewRows.forEach((r) => {
+  overviewRows.concat(missingRows).forEach((r) => {
     r.views = r.d.map((yearData) => yearView(yearData, state.balGender));
     r.yearMins = r.views.map((v) => (v.k[0] ? v.k[0][0] : null));
     const latest = latestYi >= 0 ? r.yearMins[latestYi] : null;
@@ -543,7 +553,7 @@ function applyGenderToRows() {
 
 /** Докъде стига "Моят бал" за всеки ред (null без бал). */
 function applyBalToRows() {
-  overviewRows.forEach((r) => {
+  overviewRows.concat(missingRows).forEach((r) => {
     r.reach = state.bal !== null && latestYi >= 0 ? reach(r.views[latestYi], state.bal) : null;
   });
 }
@@ -710,8 +720,17 @@ function renderOverview() {
   table.classList.toggle('balove-overview__table--compact', compact);
   table.classList.toggle('balove-overview__table--bal', withBal);
   const terms = searchKey(state.filter).split(' ').filter(Boolean);
-  let rows = terms.length ? overviewRows.filter((r) => terms.every((t) => r.hay.includes(t))) : overviewRows;
-  if (withBal) {
+  let rows = state.listOnly ? listRows() : overviewRows;
+  if (terms.length) {
+    rows = rows.filter((r) => terms.every((t) => r.hay.includes(t)));
+  }
+  let hidden = 0;   // паралелки от списъка, скрити от "Само паралелките, за които балът стига"
+  if (withBal && state.listOnly) {
+    // В списъка остават и паралелките без данни за годината - посетителят сам ги е избрал.
+    const shown = rows.filter((r) => !state.reachOnly || r.reach.klass >= 0 || r.reach.lowest < 0);
+    hidden = rows.length - shown.length;
+    rows = shown;
+  } else if (withBal) {
     // С бал таблицата е за последната година - паралелките без класиране тогава ги няма (числата в
     // обобщението са само за тези с данни); "Само паралелките, за които балът стига" скрива и "Не стига".
     rows = rows.filter((r) => r.reach && r.reach.lowest >= 0 && (!state.reachOnly || r.reach.klass >= 0));
@@ -723,10 +742,10 @@ function renderOverview() {
   // за 1-во класиране" - 5-те с най-висок минимум; 3) останалите, за които балът стига (на 1-во или по-късно);
   // 4) останалите, за които не стига за нито едно класиране. В 3) и 4) - същият ред, без повторения;
   // "Не стига" винаги е накрая (reachSortKey), затова границата между тях е една.
-  // При подредба по друга колона - обикновен списък.
+  // При подредба по друга колона и в "Моят списък" (няколко реда) - обикновен списък.
   let near = [];
   let top = [];
-  if (withBal && state.sortCol === 'reach' && state.sortDir === 1) {
+  if (withBal && !state.listOnly && state.sortCol === 'reach' && state.sortDir === 1) {
     near = rows.filter((r) => r.reach.mins[0] !== null && r.reach.mins[0] > state.bal)
       .sort((a, b) => a.reach.mins[0] - b.reach.mins[0])   // стабилно: равните - в сегашния ред
       .slice(0, NEAR_FIRST);
@@ -737,6 +756,13 @@ function renderOverview() {
   }
   const firstYi = overviewFirstShownYi();
   const cols = (compact ? 2 : 3) + latestYi - firstYi + 1 + (withBal && compact ? 0 : 1);
+  const messageRow = (html) => '<tr><td colspan="' + cols + '" class="muted ov-message"><div>' + html + '</div></td></tr>';
+  const hiddenRow = hidden ? messageRow((hidden === 1 ? '1 паралелка от списъка е скрита, защото балът не стига за нея.' : hidden + ' паралелки от списъка са скрити, защото балът не стига за тях.')
+    + ' <button type="button" class="btn btn--sm" data-action="bal-all">Покажете всички</button>') : '';
+  if (!rows.length && state.listOnly) {
+    el.tbody.innerHTML = hiddenRow || messageRow(emptyListHtml(terms.length > 0));
+    return;
+  }
   if (!rows.length) {
     el.tbody.innerHTML = '<tr><td colspan="' + cols + '" class="muted">'
       + (withBal && state.reachOnly
@@ -771,21 +797,174 @@ function renderOverview() {
   el.tbody.innerHTML = rows.map((r, i) => {
     const inNear = i < near.length;
     let html = sections.map((s, n) => (s.at === i ? groupRow(s, n) : '')).join('')
-      + '<tr tabindex="0" data-code="' + esc(r.code) + '" data-pcode="' + esc(r.pcode) + '">'
-      + '<td class="num muted col-num">' + (i + 1) + '</td>'
+      + '<tr data-key="' + esc(r.key) + '"' + (r.missing ? '' : ' tabindex="0" data-code="' + esc(r.code) + '" data-pcode="' + esc(r.pcode) + '"') + '>'
+      + '<td class="num muted col-num">' + (i + 1) + starHtml(r) + '</td>'
       + (compact
         ? '<td class="col-profile"><span class="ov-school" title="' + esc(r.schoolFull) + '">' + esc(r.school) + '</span>'
-          + '<span class="ov-profile">' + esc(r.profile) + '</span>'
+          + '<span class="ov-profile">' + esc(r.profile) + '</span>' + listNoteHtml(r)
           + (withBal ? '<span class="ov-verdict">' + verdictHtml(r, inNear) + '</span>' : '') + '</td>'
         : '<td class="col-school"><span class="clip" title="' + esc(r.schoolFull) + '">' + esc(r.school) + '</span></td>'
-          + '<td class="col-profile"><span class="clip" title="' + esc(r.profile) + '">' + esc(r.profile) + '</span></td>'
+          + '<td class="col-profile"><span class="clip" title="' + esc(r.profile) + '">' + esc(r.profile) + '</span>' + listNoteHtml(r) + '</td>'
           + (withBal ? '<td class="col-verdict">' + verdictHtml(r, inNear) + '</td>' : ''));
     for (let yi = latestYi; yi >= firstYi; yi--) {
       const v = r.yearMins[yi];
       html += '<td class="num' + (withBal && !compact ? ' group-start' : '') + '">' + fmt(v) + (v !== null && r.views[yi].common ? commonTag() : '') + '</td>';
     }
     return html + (withBal ? '' : '<td class="center group-start">' + (TREND[r.trend] || '') + '</td>') + '</tr>';
-  }).join('');
+  }).join('') + hiddenRow;
+}
+
+/* ---------------- Моят списък ---------------- */
+
+let listItems = [];         // както са запазени (core/bal-list.js), в реда на добавяне
+let listed = new Map();     // ключ на реда → { item, was } - was е старото име, ако под кода вече има друго
+let clearedItems = null;    // последно изчистеният списък - за "Върнете списъка"
+const unlistedMissing = new Map();   // махнати редове, които ги няма в данните - за да може да се върнат
+
+/** Свързва запазените паралелки с редовете на таблицата; тези, които ги няма в данните, стават missingRows. */
+function setListItems(items) {
+  listItems = items;
+  listed = new Map();
+  missingRows = [];
+  items.forEach((item) => {
+    const found = resolveItem(item, schools);
+    const key = rowKey(item.s, found ? found.pcode : item.p);
+    if (listed.has(key)) {
+      return;
+    }
+    listed.set(key, { item, was: found && found.was ? found.was : '' });
+    if (!found) {
+      missingRows.push({ key, code: item.s, pcode: item.p, school: item.school, schoolFull: item.school, profile: item.name,
+        d: pageYears.map(() => null), views: [], yearMins: [], trend: '', reach: null, missing: true,
+        hay: searchKey(item.school + ' ' + item.name + ' ' + expandAbbreviations(item.school)) });
+    }
+  });
+  if (missingRows.length) {
+    applyGenderToRows();
+    applyBalToRows();
+  }
+}
+
+const listRows = () => overviewRows.filter((r) => listed.has(r.key)).concat(missingRows);
+
+const starTitle = (on) => (on ? 'Махнете от списъка' : 'Добавете в списъка');
+
+function starHtml(r) {
+  const on = listed.has(r.key);
+  return '<button type="button" class="star-toggle ci" aria-pressed="' + on + '" title="' + starTitle(on) + '"'
+    + ' aria-label="В моя списък: ' + esc(r.school + ', ' + r.profile) + '"></button>';
+}
+
+/** Бележка под името: паралелката вече я няма в данните или под кода ѝ има друго име. */
+function listNoteHtml(r) {
+  const x = listed.get(r.key);
+  const text = r.missing ? 'Вече я няма в данните.'
+    : x && x.was ? 'Добавена е като "' + x.was + '". Под същия код вече е това име - проверете дали е същата паралелка.' : '';
+  return text ? '<span class="ov-note">' + esc(text) + '</span>' : '';
+}
+
+/** Празен изглед "Моят списък": защо е празен и какво може да се направи. */
+function emptyListHtml(filtered) {
+  const all = (label) => ' <button type="button" class="btn btn--sm" data-action="list-all">' + label + '</button>';
+  if (listed.size && filtered) {
+    return 'В списъка няма паралелки за "' + esc(state.filter) + '".' + all('Търсете във всички');
+  }
+  return clearedItems
+    ? 'Списъкът е изчистен. <button type="button" class="btn btn--sm" data-action="list-undo">Върнете списъка</button>'
+    : 'Списъкът е празен. Отворете всички паралелки и натиснете звездичката до тези, които искате да следите.' + all('Всички паралелки');
+}
+
+/** Лентата над таблицата: изгледът, броят и на едно и също място - подсказката или "Изчистете списъка". */
+function renderListBar() {
+  el.listView.querySelectorAll('[data-list]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.list === '1') === state.listOnly)));
+  el.listCount.textContent = listed.size ? ' (' + listed.size + ')' : '';
+  const canClear = state.listOnly && listed.size > 0;
+  el.listClear.classList.toggle('is-off', !canClear);
+  el.listHint.classList.toggle('is-off', canClear);
+}
+
+const persistList = () => saveList(CITY, { items: listItems, open: state.listOnly });
+
+function setListView(on) {
+  state.listOnly = on;
+  renderListBar();
+  renderOverview();
+  el.tbody.closest('.table-wrap').scrollTop = 0;
+  persistList();
+}
+
+/**
+ * Звездичката на един ред. Таблицата не се прерисува: в "Моят списък" махнатият ред остава зачертан на
+ * мястото си до следващото показване - погрешно натискане се поправя със същата звездичка.
+ */
+function toggleListed(tr) {
+  const key = tr.dataset.key;
+  const row = overviewRows.concat(missingRows).find((r) => r.key === key) || unlistedMissing.get(key);
+  const on = !listed.has(key);
+  if (!row) {
+    return;
+  }
+  // Списъкът може да е сменен в друг таб - променяме запазения, не този отпреди.
+  const saved = readList(CITY);
+  const items = saved ? saved.items : listItems;
+  if (on) {
+    setListItems(items.concat({ s: row.code, p: row.pcode, school: row.school, name: row.profile }));
+  } else {
+    const gone = listed.get(key).item;
+    if (row.missing) {
+      unlistedMissing.set(key, row);
+    }
+    setListItems(items.filter((x) => x.s !== gone.s || x.p !== gone.p));
+  }
+  clearedItems = null;
+  persistList();
+  renderListBar();
+  const star = tr.querySelector('.star-toggle');
+  star.setAttribute('aria-pressed', String(on));
+  star.title = starTitle(on);
+  tr.classList.toggle('is-unlisted', state.listOnly && !on);
+}
+
+function setupList() {
+  const saved = readList(CITY);
+  if (saved) {
+    setListItems(saved.items);
+    state.listOnly = saved.open;
+  }
+  renderListBar();
+  el.listView.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-list]');
+    if (b && (b.dataset.list === '1') !== state.listOnly) {
+      setListView(b.dataset.list === '1');
+    }
+  });
+  el.listClear.addEventListener('click', () => {
+    clearedItems = listItems;
+    setListItems([]);
+    renderListBar();
+    renderOverview();
+    persistList();
+    el.tbody.querySelector('[data-action="list-undo"]').focus({ preventScroll: true });
+  });
+}
+
+/** Бутоните в съобщенията на "Моят списък"; true - кликът е бил за тях. */
+function handleListAction(target) {
+  if (target.closest('[data-action="list-all"]')) {
+    setListView(false);
+    el.listView.querySelector('[data-list=""]').focus({ preventScroll: true });
+    return true;
+  }
+  if (target.closest('[data-action="list-undo"]')) {
+    setListItems(clearedItems || []);
+    clearedItems = null;
+    renderListBar();
+    renderOverview();
+    persistList();
+    el.listClear.focus({ preventScroll: true });
+    return true;
+  }
+  return false;
 }
 
 /* ---------------- Моят бал ---------------- */
@@ -1363,6 +1542,7 @@ function init() {
   }
   overviewRows = buildOverviewRows();
   applyGenderToRows();
+  setupList();
   renderOverviewHeader();
   renderOverview();
   setupSchoolCombobox();
@@ -1402,12 +1582,22 @@ function init() {
       renderBalHint();
       return;
     }
+    if (handleListAction(e.target)) {
+      return;
+    }
+    if (e.target.closest('.star-toggle')) {
+      toggleListed(e.target.closest('tr[data-key]'));
+      return;
+    }
     const tr = e.target.closest('tr[data-code]');
     if (tr) {
       openRow(tr);
     }
   });
   el.tbody.addEventListener('keydown', (e) => {
+    if (e.target.closest('button')) {
+      return;   // Enter и интервал върху звездичката или бутон в съобщение са за него, не за реда
+    }
     const tr = e.target.closest('tr[data-code]');
     if (tr && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
