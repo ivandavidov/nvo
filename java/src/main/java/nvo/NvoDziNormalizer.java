@@ -220,8 +220,15 @@ public class NvoDziNormalizer {
                     double subject = Double.parseDouble(firstSubject.replace(',', '.'));
                     int attendees = Integer.parseInt(attendeesStr);
 
-                    subjectsSum += subject * attendees;
-                    calculatedAttendees += attendees;
+                    // Ученици без въведен успех (0 или празно, напр. ДИППК на 130 СУ за 2025 г.) не са оценка 0 -
+                    // най-ниската оценка на ДЗИ е 2. Не влизат нито в средния успех, нито в броя.
+                    if(subject > 0) {
+                        subjectsSum += subject * attendees;
+                        calculatedAttendees += attendees;
+                    } else if(attendees > 0) {
+                        System.out.println("  ДЗИ-2 без успех във файла: " + canonicalCode(line[codePos]) + " ("
+                                + city + "), " + attendees + " уч. - не се смятат");
+                    }
 
                     counter += 2;
                 }
