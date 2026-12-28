@@ -704,15 +704,6 @@
   .site-footer ul { list-style: none; padding: 0; display: grid; gap: var(--sp-2); }
   .site-footer a { color: var(--text-2); }
   .site-footer a:hover { color: var(--primary); }
-  .site-footer__link {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text-2);
-    font: inherit;
-    cursor: pointer;
-  }
-  .site-footer__link:hover { color: var(--primary); text-decoration: underline; }
   .site-footer__inline { display: inline-flex; flex-wrap: wrap; gap: 0 var(--sp-2); }
   .site-footer__bottom {
     display: flex;

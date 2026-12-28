@@ -1,7 +1,7 @@
 // Банерът за бисквитките на Google Analytics и самото му зареждане.
 // Google Analytics се зарежда само след "Приемам" - преди избор и при отказ към Google не
 // се праща нищо. Изборът се пита веднъж и се помни (localStorage nvo-cookies: yes / no);
-// бутонът "Бисквитки" във футъра ([data-cookies]) отваря банера отново.
+// бутонът "Променете избора си" в За проекта ([data-cookies]) отваря банера отново.
 const KEY = 'nvo-cookies';
 const GA_ID = 'G-V0P6LBF76F';
 const GA_OFF = 'ga-disable-' + GA_ID;
