@@ -1611,7 +1611,8 @@
     gap: var(--sp-1) var(--sp-2);
   }
   .cookies__actions .btn { padding-inline: var(--sp-2); }
-  .cookies__hint { grid-column: 2; margin-inline: calc(-1 * var(--sp-3)); text-align: center; color: var(--primary); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+  /* Неутрален цвят: в синьо надписът изглежда като връзка и отвлича от бутона под него. */
+  .cookies__hint { grid-column: 2; margin-inline: calc(-1 * var(--sp-3)); text-align: center; color: var(--text-4); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; }
 
   /* --- Skeleton --- */
   .skeleton {
