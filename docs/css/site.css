@@ -282,6 +282,8 @@
     line-height: 1.55;
     color: var(--text);
     background: var(--bg);
+    /* Височината на банера за бисквитките, докато е отворен (js/ui/cookies.js). */
+    padding-bottom: var(--cookies-h, 0px);
     font-feature-settings: "cv11", "ss03";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -702,6 +704,15 @@
   .site-footer ul { list-style: none; padding: 0; display: grid; gap: var(--sp-2); }
   .site-footer a { color: var(--text-2); }
   .site-footer a:hover { color: var(--primary); }
+  .site-footer__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    cursor: pointer;
+  }
+  .site-footer__link:hover { color: var(--primary); text-decoration: underline; }
   .site-footer__inline { display: inline-flex; flex-wrap: wrap; gap: 0 var(--sp-2); }
   .site-footer__bottom {
     display: flex;
@@ -1548,7 +1559,7 @@
   .toast-host {
     position: fixed;
     left: 50%;
-    bottom: var(--sp-6);
+    bottom: calc(var(--sp-6) + var(--cookies-h, 0px));
     z-index: 1000;
     display: grid;
     gap: var(--sp-2);
@@ -1566,6 +1577,41 @@
     animation: toast-in var(--dur) var(--ease);
   }
   @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* --- Банер за бисквитките (js/ui/cookies.js) ---
+     Над лентата с избраните училища (90), под заглавната част с менюто (100). */
+  .cookies {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+    z-index: 95;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3) var(--sp-6);
+    width: calc(100% - 2 * var(--sp-3));
+    max-width: 860px;
+    margin-inline: auto;
+    padding: var(--sp-4) var(--sp-5);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    color: var(--text-2);
+    font-size: var(--fs-md);
+  }
+  .cookies__text { flex: 1 1 380px; min-width: 0; }
+  .cookies__title { color: var(--text); font-size: var(--fs-base); font-weight: 650; }
+  .cookies__title:focus { outline: none; }
+  .cookies__actions {
+    flex: 1 1 270px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-1) var(--sp-2);
+  }
+  .cookies__actions .btn { padding-inline: var(--sp-2); }
+  .cookies__hint { grid-column: 2; margin-inline: calc(-1 * var(--sp-3)); text-align: center; color: var(--primary); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
 
   /* --- Skeleton --- */
   .skeleton {
@@ -2231,7 +2277,7 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: max(var(--sp-4), env(safe-area-inset-bottom));
+    bottom: calc(max(var(--sp-4), env(safe-area-inset-bottom)) + var(--cookies-h, 0px));
     z-index: 90;
     display: flex;
     align-items: center;

@@ -7,7 +7,7 @@
   <meta name="author" content="Иван Давидов">
   <!-- nv:head -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; font-src 'self'; frame-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://ivandavidov.goatcounter.com; font-src 'self'; frame-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
@@ -18,16 +18,7 @@
   <link rel="stylesheet" href="../css/site.css">
   <script src="../js/theme.js"></script>
   <script type="module" src="../js/site.js"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('consent', 'default', {'analytics_storage': 'denied', 'ad_storage': 'denied', 'wait_for_update': 500});
-  </script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V0P6LBF76F"></script>
-  <script>
-    gtag('js', new Date());
-    gtag('config', 'G-V0P6LBF76F', {'anonymize_ip': true});
-  </script>
+  <script data-goatcounter="https://ivandavidov.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <!-- /nv:head -->
   <link rel="canonical" href="https://ivandavidov.github.io/nvo/za-proekta/">
   <meta property="og:type" content="website">
@@ -208,6 +199,20 @@
         <li><a href="https://sabev03.eu" target="_blank" rel="noopener noreferrer">Прием в 1 клас</a></li>
       </ul>
     </section>
+
+    <section class="card card--pad stack about__section" id="biskvitki">
+      <h2>Бисквитки</h2>
+      <div class="prose">
+        <p>Бисквитките за статистика се включват само ако изберете "Приемам". Сайтът работи по същия начин и без тях.</p>
+        <ul>
+          <li><strong>Google Analytics - само с ваше съгласие.</strong> Показва ми колко души ползват сайта, кои страници отварят, откъде идват, с какво устройство са и приблизително къде се намират. Записва бисквитките <code>_ga</code> и <code>_ga_V0P6LBF76F</code> за срок до 2 години. Данните се обработват от Google, а тези за отделен посетител се пазят до 14 месеца след последното му посещение. Рекламните функции са изключени. <a href="https://policies.google.com/technologies/partner-sites?hl=bg" target="_blank" rel="noopener noreferrer">Как Google използва данните</a></li>
+          <li><strong>GoatCounter - за всички, без бисквитки.</strong> Брои посещенията на всяка страница и откъде идват, заедно с общи данни като браузър, операционна система, държава и ширина на екрана. IP адресът не се записва - ползва се само в паметта на сървъра до 8 часа, за да не се брои едно посещение няколко пъти. <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">Какво записва GoatCounter</a></li>
+          <li><strong>Вашите настройки в сайта.</strong> Избраните училища и градове в графиките се помнят в бисквитки до 1 година, а темата, последният град, балът, "Моят списък" и отговорът ви за бисквитките - в хранилището на браузъра. Ползват се само за да ги намерите при следващото си посещение.</li>
+        </ul>
+        <p>Можете да промените избора си по всяко време. При "Не, благодаря" бисквитките на Google Analytics се изтриват.</p>
+      </div>
+      <div><button type="button" class="btn" data-cookies>Променете избора си</button></div>
+    </section>
   </main>
 
   <!-- nv:footer -->
@@ -262,6 +267,7 @@
         <h2>Проектът</h2>
         <ul>
           <li><a href="../za-proekta/">Методология</a></li>
+          <li><button type="button" class="site-footer__link" data-cookies>Бисквитки</button></li>
           <li><a href="https://www.facebook.com/groups/3423312924552271" target="_blank" rel="noopener noreferrer">Facebook група</a></li>
           <li><a href="https://linkedin.com/in/ivandavidov" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
           <li>

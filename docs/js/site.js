@@ -1,7 +1,8 @@
 // Общото поведение на всяка страница: меню "Още", падащите менюта, глобално търсене,
-// копиране на адреси за дарения, плаващото заглавие на таблиците на телефон и вицът във футъра.
+// копиране на адреси за дарения, банерът за бисквитките, плаващото заглавие на таблиците на телефон и вицът във футъра.
 // ES модул - пътищата до останалите модули и до данните са спрямо този файл.
 
+import { initCookies } from './ui/cookies.js';
 import { initPopovers } from './ui/popover.js';
 import { initStickyHeads } from './ui/sticky-head.js';
 
@@ -189,6 +190,7 @@ function labelCharts() {
   });
 }
 
+initCookies(siteUrl('za-proekta/#biskvitki'));
 initMenu();
 initPopovers();
 initStickyHeads();
