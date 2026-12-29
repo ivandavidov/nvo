@@ -597,8 +597,13 @@
     .site-nav { gap: 0; }
     .site-nav__link { padding-inline: 0.35rem; }
   }
-  /* Под 352px "Блог" не се побира - минава в менюто "Още". */
+  /* Където редът е пълен (телефон, малък таблет и точно преди да мине на втори ред), "Тестове"
+     е в менюто "Още", а под 352px там е и "Блог". */
   .menu-narrow { display: none; }
+  @media (max-width: 680px), (min-width: 901px) and (max-width: 1020px) {
+    .site-nav__link--tests { display: none; }
+    .menu-narrow--tests { display: list-item; }
+  }
   @media (max-width: 351px) {
     .site-nav__link--blog { display: none; }
     .menu-narrow { display: list-item; }
@@ -3037,6 +3042,8 @@
   .home-balove__icon svg { width: 26px; height: 26px; }
   .home-balove__text { flex: 1 1 320px; display: grid; gap: 2px; }
   .home-balove__title { font-size: var(--fs-xl); font-weight: 750; }
+  .home-tests { margin-top: var(--sp-4); }
+  .home-tests .home-balove__icon { background: var(--primary-soft); color: var(--primary); }
   .home-posts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--sp-4); }
   .home-posts .post-card-title { font-size: var(--fs-lg); }
   .home-posts .post-card-excerpt { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -3052,6 +3059,138 @@
     color: var(--primary);
   }
   .home-tool__icon svg { width: 20px; height: 20px; }
+}
+
+/* ==========================================================================
+   pages - тестовете от НВО и ДЗИ (/testove/)
+   ========================================================================== */
+@layer pages {
+  .tests-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-5); }
+  .tests-subjects { margin-top: var(--sp-4); }
+  .tests-section + .tests-section, .tests-block + .tests-block { margin-top: var(--sp-10); }
+  .home-exams + .tests-section { margin-top: var(--sp-10); }
+  /* Две колони с таблици една до друга: основната отляво, по-малките отдясно. */
+  .tests-block--split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-10) var(--sp-6); align-items: start; }
+  @media (min-width: 1200px) {
+    .tests-block--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  .tests-section > .section-title { margin-bottom: var(--sp-4); font-size: var(--fs-xl); }
+  .tests-note { margin-top: var(--sp-4); }
+
+  .tests-group + .tests-group { margin-top: var(--sp-8); }
+  .tests-group > .city-switch__label { display: block; margin-bottom: var(--sp-3); }
+  .tests-group__grid { --grid-min: 240px; --grid-gap: var(--sp-3); list-style: none; padding: 0; }
+  .tests-subject { display: grid; gap: 2px; align-content: start; height: 100%; padding: var(--sp-4); }
+  .tests-subject__name { font-weight: 700; }
+  .tests-subject__meta { color: var(--text-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+
+  .tests-card__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+  .tests-card__links > * { width: 100%; justify-content: center; }
+  .tests-card__all { grid-column: 1 / -1; }
+
+  /* Годините - тясна колона, останалите - равни. Плочките (връзките към файловете) запълват
+     клетката, затова редовете са еднакви, независимо колко файла има за годината. */
+  .tests-table { --file-h: 36px; table-layout: fixed; }
+  .tests-table--dense { --file-h: 44px; }
+  .tests-table--dense :is(th, td):not(:first-child) { padding-inline: 6px; }
+  .tests-table th:first-child { width: 4.75rem; }
+  .tests-table th, .tests-table td { padding-block: 6px; white-space: normal; }
+  /* Всичко е подравнено по първата плочка в реда - и годината. */
+  .tests-table tbody th, .tests-table tbody td { border-bottom: 0; vertical-align: top; }
+  .tests-table tbody th { padding-block: calc(6px + (var(--file-h) - 20px) / 2); font-weight: 650; line-height: 20px; }
+  .tests-table tbody tr + tr > * { border-top: 1px solid var(--border); }
+  .tests-table--wide-head th:first-child { width: 10rem; }
+  .tests-table--two-heads thead th:nth-child(2) { width: 5.25rem; }
+  .tests-table--pairs thead th:nth-child(2) { width: 11.5rem; }
+  .tests-table--two-heads tbody th:not([rowspan]) { font-weight: 500; }
+  .tests-table--two-heads tbody tr:not(.tests-row--continued) > th:first-child { font-weight: 650; }
+  .tests-short { display: none; text-decoration: none; }
+
+  .tests-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); gap: 6px; }
+  .tests-table--pairs .tests-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tests-table--tiles .tests-files { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr)); }
+  .tests-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--sp-1);
+    min-height: var(--file-h);
+    padding: 4px 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  /* Много колони: размерът е под името - във всички плочки, за да са еднакво високи. */
+  .tests-table--dense .tests-file { flex-direction: column; align-items: flex-start; justify-content: center; }
+  .tests-file:hover { background: var(--primary); color: var(--on-primary); text-decoration: none; }
+  .tests-file__size { color: var(--text-3); font-weight: 500; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tests-file:hover .tests-file__size { color: inherit; }
+  .tests-empty { color: var(--text-4); line-height: var(--file-h); }
+  span.tests-empty { display: block; padding-inline: 0.6rem; }
+
+  @media (max-width: 640px) {
+    .tests-nav { display: grid; }
+    .tests-nav__grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tests-nav__grades > a { height: 34px; padding: 0; justify-content: center; }
+    .tests-nav .btn { --btn-h: 40px; font-size: var(--fs-md); background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    /* Три и повече колони: размерът е под името - във всички плочки, за да са еднакво високи. */
+    .tests-table { --file-h: 40px; }
+    .tests-table--many, .tests-table--pairs, .tests-table--tiles { --file-h: 46px; }
+    :is(.tests-table--many, .tests-table--pairs, .tests-table--tiles) .tests-file { flex-direction: column; align-items: flex-start; justify-content: center; }
+    .tests-file, span.tests-empty { padding-inline: 0.4rem; }
+    .tests-table th, .tests-table td { padding-inline: 3px; }
+    .tests-files { gap: 5px; }
+    .tests-table th:first-child { width: 4.1rem; padding-left: var(--sp-3); }
+    .tests-table .tests-row--continued > th:first-child { padding-left: 3px; }
+    .tests-table--dense :is(th, td):not(:first-child) { padding-inline: 3px; }
+    .tests-table--wide-head th:first-child { width: 6rem; }
+    .tests-table--two-heads thead th:nth-child(2) { width: 3.75rem; }
+    .tests-table--pairs thead th:nth-child(2) { width: 6.25rem; }
+    .tests-table--tiles .tests-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Много колони (чуждите езици): таблицата се плъзга настрани, годината остава на място. */
+    .tests-table--wide { min-width: 24.5rem; }
+    .tests-table--wide :is(.tests-file, span.tests-empty) { padding-inline: 4px; }
+    .tests-table--dense th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+    .tests-table--dense thead th:first-child { z-index: 3; background: var(--surface-2); }
+    .tests-table--dense tbody tr:hover th:first-child { background: var(--surface-2); }
+    .tests-table--wide :is(th, td):not(:first-child) { padding-inline: 2px; }
+    .tests-short { display: inline; }
+    .tests-full { display: none; }
+    .tests-card__links > * { height: 40px; }
+    /* Предметите - един ред, който се плъзга настрани; избраният е първи. */
+    .tests-page .page-head .tests-subjects {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * clamp(1rem, 4vw, 2rem));
+      padding: 2px clamp(1rem, 4vw, 2rem);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 28px), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 28px), transparent);
+    }
+    .tests-subjects::-webkit-scrollbar { display: none; }
+    .tests-page .page-head .tests-subjects .chip { flex-shrink: 0; height: 36px; }
+    .tests-page .page-head .tests-subjects .chip[aria-current] { order: -1; }
+  }
+  /* Под 768px заглавията на шестте чужди езика са съкратени ("Англ."). */
+  @media (max-width: 767px) {
+    .tests-table--wide .tests-short { display: inline; }
+    .tests-table--wide .tests-full { display: none; }
+  }
+  /* Най-тесните телефони: по-малко въздух, за да се събират всички колони. */
+  @media (max-width: 359px) {
+    .tests-table th:first-child { width: 3.5rem; padding-left: var(--sp-2); }
+    .tests-table :is(th, td):not(:first-child), .tests-table .tests-row--continued > th:first-child { padding-inline: 2px; }
+    .tests-table :is(.tests-file, span.tests-empty) { padding-inline: 4px; letter-spacing: -0.02em; }
+    .tests-files { gap: 4px; }
+    .tests-table--two-heads thead th:nth-child(2) { width: 3.4rem; }
+    .tests-table--pairs thead th:nth-child(2) { width: 5.4rem; }
+    .tests-table--wide-head th:first-child { width: 5.7rem; }
+    .tests-table--dense { min-width: 19.5rem; }
+    .tests-table--wide { min-width: 24.5rem; }
+  }
 }
 
 /* ==========================================================================

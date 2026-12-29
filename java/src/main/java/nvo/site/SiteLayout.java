@@ -26,6 +26,7 @@ public final class SiteLayout {
     /** Активни позиции в навигацията. */
     public static final String HOME = "home";
     public static final String BALOVE = "balove";
+    public static final String TESTS = "testove";
     public static final String STATS = "stats";
     public static final String BLOG = "blog";
 
@@ -113,6 +114,7 @@ public final class SiteLayout {
             ctx.put("exams", exams);
             ctx.put("activeHome", HOME.equals(active));
             ctx.put("activeBalove", BALOVE.equals(active));
+            ctx.put("activeTests", TESTS.equals(active));
             ctx.put("activeStats", STATS.equals(active));
             ctx.put("activeBlog", BLOG.equals(active));
             return ctx;

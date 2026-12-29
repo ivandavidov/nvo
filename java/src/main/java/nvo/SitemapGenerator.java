@@ -65,6 +65,15 @@ public class SitemapGenerator {
             }
         }
 
+        // Scan docs/testove/**/index.html for the exam tests catalogue.
+        Path testsDir = Path.of(ProjectConfig.DOCS_DIR, "testove");
+        if (Files.isDirectory(testsDir)) {
+            try (Stream<Path> stream = Files.walk(testsDir)) {
+                stream.filter(path -> "index.html".equals(path.getFileName().toString()))
+                        .forEach(path -> urls.add(pathToUrl(path)));
+            }
+        }
+
         // Scan docs/school/{code}/index.html for generated per-school pages.
         Path schoolDir = Path.of(ProjectConfig.DOCS_DIR, "school");
         if (Files.isDirectory(schoolDir)) {

@@ -57,6 +57,7 @@ public final class HomePageGenerator {
         List<Map<String, Object>> posts = BlogIndexGenerator.readPosts(docs);
         ctx.put("posts", posts.subList(0, Math.min(3, posts.size())));
         ctx.put("balove", balove(docs));
+        ctx.put("tests", TestsPageGenerator.summary());
 
         Path target = docs.resolve("index.html");
         Files.writeString(target, SiteLayout.render("home", ctx), StandardCharsets.UTF_8);

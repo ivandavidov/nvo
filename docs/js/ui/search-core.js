@@ -15,8 +15,13 @@ export const PAGES = [
   { title: 'НВО след 10 клас', sub: 'Графики и класации на училищата', href: '10/', icon: 'grad', terms: 'нво 10 клас десети' },
   { title: 'ДЗИ след 12 клас', sub: 'Графики и класации на училищата', href: '12/', icon: 'grad', terms: 'дзи 12 клас матура матури дванадесети' },
   { title: 'Балове след 7 клас', sub: 'Минимални и максимални балове по паралелки', href: '7/balove/', icon: 'target', terms: 'балове бал прием паралелки класиране' },
+  { title: 'Тестове от НВО и ДЗИ', sub: 'Тестовете от минали години по класове и предмети', href: 'testove/', icon: 'file', terms: 'тестове тест изпити варианти задачи отговори ключ минали години pdf мон' },
   { title: 'Обобщена статистика', sub: 'Тенденции по класове и години', href: 'stats/', icon: 'pie', terms: 'статистика тенденции' },
   { title: 'Блог', sub: 'Анализи и ръководства', href: 'blog/', icon: 'news', terms: 'блог статии анализи' },
+  { title: 'Тестове НВО 4 клас', sub: 'По години - БЕЛ и математика', href: 'testove/4/', icon: 'file', terms: 'тест четвърти изпит задачи отговори' },
+  { title: 'Тестове НВО 7 клас', sub: 'По години - БЕЛ, математика и чужди езици', href: 'testove/7/', icon: 'file', terms: 'тест седми изпит задачи отговори' },
+  { title: 'Тестове НВО 10 клас', sub: 'По години - БЕЛ, математика и чужди езици', href: 'testove/10/', icon: 'file', terms: 'тест десети изпит задачи отговори' },
+  { title: 'Тестове от матурите (ДЗИ)', sub: 'По предмети и години', href: 'testove/12/', icon: 'file', terms: 'тест матура дзи 12 клас бел български математика английски немски френски испански италиански руски биология химия физика история география философия предприемачество информатика ит музика изобразително изкуство задачи отговори' },
   { title: 'JSON API', sub: 'Отворени данни за разработчици', href: 'api/v1/', icon: 'code', terms: 'api json данни' },
   { title: 'Вграждане на графики', sub: 'iframe за вашия сайт', href: 'embed/', icon: 'layers', terms: 'вграждане embed iframe' },
   { title: 'За проекта и методология', sub: 'Как се изчисляват класациите, контакти, подкрепа', href: 'za-proekta/', icon: 'info', terms: 'за проекта методология контакти подкрепа дарение' }
@@ -97,7 +102,7 @@ export function search(index, raw, { maxSchools = MAX_SCHOOLS, maxCities = MAX_C
   const terms = normalize(toCyrillic(raw)).split(' ').filter(Boolean);
   const pages = q
     ? PAGES.filter((p) => keys.every((t) => searchKey(p.title + ' ' + (p.sub || '') + ' ' + p.terms).includes(t)))
-    : PAGES.slice(1, 8);
+    : PAGES.slice(1, 9);
   if (!index || q.length < 2) {
     return { pages, cities: [], schools: [], terms };
   }

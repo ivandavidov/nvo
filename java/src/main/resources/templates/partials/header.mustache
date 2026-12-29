@@ -12,6 +12,7 @@
 {{/exams}}
         </div>
         <a class="site-nav__link" href="{{root}}7/balove/" title="Минимални и максимални балове за прием след 7 клас"{{#activeBalove}} aria-current="page"{{/activeBalove}}>Балове</a>
+        <a class="site-nav__link site-nav__link--tests" href="{{root}}testove/" title="Тестовете от НВО и ДЗИ от минали години"{{#activeTests}} aria-current="page"{{/activeTests}}>Тестове</a>
         <a class="site-nav__link" href="{{root}}stats/"{{#activeStats}} aria-current="page"{{/activeStats}}>Статистика</a>
         <a class="site-nav__link site-nav__link--blog" href="{{root}}blog/"{{#activeBlog}} aria-current="page"{{/activeBlog}}>Блог</a>
       </nav>
@@ -62,6 +63,7 @@
         <div>
           <h2>Проектът</h2>
           <ul>
+            <li class="menu-narrow menu-narrow--tests"><a href="{{root}}testove/">{{#icon}}file{{/icon}} Тестове</a></li>
             <li class="menu-narrow"><a href="{{root}}blog/">{{#icon}}news{{/icon}} Блог</a></li>
             <li><a href="{{root}}za-proekta/">{{#icon}}info{{/icon}} Методология</a></li>
             <li><a href="{{root}}za-proekta/#podkrepa">{{#icon}}heart{{/icon}} Подкрепа</a></li>

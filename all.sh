@@ -38,6 +38,8 @@ java -cp nvo-v2.jar nvo.api.JsonGenerator 12
 java -cp nvo-v2.jar nvo.api.JsonGenerator school-pages
 # Grade pages (/4/, /7/, /10/, /12/ + embed.html) from data/grade-*.json and the city/year pages above.
 java -cp nvo-v2.jar nvo.site.GradePageGenerator
+# The exam tests catalogue (/testove/) from data/mon/exam-tests.csv (links to the files on mon.bg).
+java -cp nvo-v2.jar nvo.site.TestsPageGenerator
 # Blog home from docs/blog/posts.json, then the site home (needs the posts manifest + data/grade-*.json).
 java -cp nvo-v2.jar nvo.site.BlogIndexGenerator
 java -cp nvo-v2.jar nvo.site.HomePageGenerator
