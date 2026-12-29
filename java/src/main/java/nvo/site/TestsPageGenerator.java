@@ -41,6 +41,14 @@ public final class TestsPageGenerator {
     private static final String BEL = "Български език и литература";
     private static final String MAT = "Математика";
 
+    /**
+     * Вторият изпит в картата за 12 клас: най-избираният предмет и най-масовото му ниво. По data/mon/dzi-2026.csv
+     * английският е 13 117 от 48 162 втори изпита (математиката - 1 522), от тях 8 731 са на ниво B2;
+     * английският е първи сред предметите във всяка година от 2018 насам.
+     */
+    private static final String TOP_CHOICE = "Английски език";
+    private static final String TOP_CHOICE_LEVEL = "B2";
+
     /** Видовете материали (колоната kind). */
     private static final String EXAM = "изпит";
     private static final String KEY = "отговори";
@@ -316,13 +324,19 @@ public final class TestsPageGenerator {
             List<Item> own = exams.stream().filter(i -> i.grade().equals(grade)).toList();
             int latest = latest(own);
             List<Map<String, Object>> links = new ArrayList<>();
-            for (String name : List.of(BEL, MAT)) {
+            for (String name : List.of(BEL, dzi ? TOP_CHOICE : MAT)) {
+                String level = name.equals(TOP_CHOICE) ? TOP_CHOICE_LEVEL : "";
+                String label = name.equals(BEL) ? "БЕЛ " : name.equals(MAT) ? "МАТ " : LANGUAGE_ABBR.get(name) + " " + level + " ";
+                // Същият текст за брояча като на страницата на предмета.
+                String counted = !level.isEmpty() ? "ДЗИ " + lower(name) + ", май " + latest + ": " + level
+                        : (dzi ? "ДЗИ " + lower(name) + ", " + SESSIONS.get("май") + " " + latest
+                                : "НВО " + grade + " клас, " + lower(name) + ", " + latest) + ": Тест";
                 own.stream().filter(i -> i.year() == latest && i.kind().equals(EXAM) && i.subject().name().equals(name)
-                                && i.form().isEmpty() && !i.session().equals("август"))
+                                && i.level().equals(level) && i.form().isEmpty() && !i.session().equals("август"))
                         .findFirst()
-                        .ifPresent(i -> links.add(Map.of("href", i.url(), "text", (name.equals(BEL) ? "БЕЛ " : "МАТ ") + latest,
-                                "event", event(i), "eventTitle", (dzi ? "ДЗИ " + lower(name) + ", " + SESSIONS.get("май") + " " + latest
-                                        : "НВО " + grade + " клас, " + lower(name) + ", " + latest) + ": Тест")));
+                        .ifPresent(i -> links.add(Map.of("href", i.url(), "text", label + latest,
+                                "hint", level.isEmpty() ? name : name + ", ниво " + level,
+                                "event", event(i), "eventTitle", counted)));
             }
             Map<String, Object> card = new HashMap<>();
             card.put("grade", grade);
