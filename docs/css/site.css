@@ -559,11 +559,12 @@
   .search-trigger__label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Подредът на навигацията на по-тесни екрани: втори ред с хоризонтален скрол */
-  @media (max-width: 1180px) {
+  @media (max-width: 1240px) {
     .search-trigger { width: 38px; padding: 0; justify-content: center; }
     .search-trigger__label { display: none; }
   }
-  @media (max-width: 520px) {
+  /* Където и четирите връзки не се събират до "4 клас", класовете са само с числата. */
+  @media (max-width: 680px), (min-width: 901px) and (max-width: 1020px) {
     .exam-switch__suffix { display: none; }
     .exam-switch a { padding-inline: 0.85rem; }
   }
@@ -584,11 +585,16 @@
     .site-nav__link { padding-inline: 0.55rem; }
     :root { --header-h: 104px; }
   }
-  /* Телефон: целият втори ред (класове + Балове · Статистика · Блог) се побира без скрол. */
-  @media (max-width: 520px) {
+  /* Телефон: целият втори ред (класове и връзки) се побира без скрол; избледняването за скрола
+     е само в страничния отстъп, за да не закрива последната връзка. */
+  @media (max-width: 600px) {
     .exam-switch { margin-right: 4px; }
     .exam-switch a { padding-inline: 0.55rem; font-size: var(--fs-sm); }
-    .site-nav { gap: 2px; }
+    .site-nav {
+      gap: 2px;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
+    }
     .site-nav__link { padding-inline: 0.4rem; font-size: var(--fs-sm); }
   }
   @media (max-width: 374px) {
@@ -597,16 +603,15 @@
     .site-nav { gap: 0; }
     .site-nav__link { padding-inline: 0.35rem; }
   }
-  /* Където редът е пълен (телефон, малък таблет и точно преди да мине на втори ред), "Тестове"
-     е в менюто "Още", а под 352px там е и "Блог". */
+  /* Под 440px и четирите връзки не се побират: "Статистика" (най-дългата, а има и бутон в
+     страницата на всеки клас) е в менюто "Още". */
   .menu-narrow { display: none; }
-  @media (max-width: 680px), (min-width: 901px) and (max-width: 1020px) {
-    .site-nav__link--tests { display: none; }
-    .menu-narrow--tests { display: list-item; }
-  }
-  @media (max-width: 351px) {
-    .site-nav__link--blog { display: none; }
+  @media (max-width: 439px) {
+    .site-nav__link--stats { display: none; }
     .menu-narrow { display: list-item; }
+  }
+  @media (max-width: 340px) {
+    .site-nav__link { padding-inline: 0.3rem; }
   }
 
   /* --- Меню "Още" --- */
@@ -650,6 +655,7 @@
     text-decoration: none;
   }
   .menu-panel a:hover { background: var(--surface-2); color: var(--text); }
+  .menu-panel a[aria-current] { background: var(--primary-soft); color: var(--primary); }
   .menu-panel a svg { width: 16px; height: 16px; color: var(--text-3); }
   /* Стрелката за външна връзка е до текста (4px), не в края на колоната - там изглежда като част от съседната колона. */
   .menu-panel .ext::after { content: "↗"; color: var(--text-3); font-size: 0.85em; margin-left: calc(var(--sp-1) - var(--sp-2)); }
@@ -811,7 +817,7 @@
     font-size: var(--fs-xs);
     font-weight: 600;
   }
-  @media (max-width: 1180px) { .search-trigger .kbd { display: none; } }
+  @media (max-width: 1240px) { .search-trigger .kbd { display: none; } }
 
   /* --- Меню с бутон "Изтегли ▾": <details data-popover> (поведението - ui/popover.js) --- */
   .menu-button { position: relative; display: inline-block; flex-shrink: 0; }
