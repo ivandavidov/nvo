@@ -43,6 +43,10 @@ const C = {
   down: [180, 35, 24],
   closed: [180, 35, 24],
   closedSoft: [254, 235, 233],
+  male: [11, 127, 179], // --chart-6 и --chart-4 - като в "Детайли за паралелка" на страниците с балове
+  maleSoft: [211, 233, 243],
+  female: [194, 54, 122],
+  femaleSoft: [247, 218, 231],
   white: [255, 255, 255]
 };
 // [текст, фон] на значката за вида - като .type-badge--{key} на сайта
@@ -71,6 +75,11 @@ const CLOSED = {
 };
 
 const KLASIRANE = ['1-во', '2-ро', '3-то', '4-то'];
+// Полът в баловете: цвят и знак (кръг / ромб) като на страниците с балове.
+const GENDERS = [
+  { key: 'm', label: 'момчета', color: C.male, soft: C.maleSoft, mark: dot },
+  { key: 'f', label: 'момичета', color: C.female, soft: C.femaleSoft, mark: diamond }
+];
 
 /* ---------------- малки помощници ---------------- */
 
@@ -358,6 +367,15 @@ function swatchLine(doc, color, dash, width = 1.6) {
   };
 }
 
+function dot(doc, x, y, r) {
+  doc.circle(x, y, r, 'F');
+}
+
+function diamond(doc, x, y, r) {
+  const d = r * 1.25;
+  doc.lines([[d, d], [-d, d], [-d, -d]], x, y - d, [1, 1], 'F', true);
+}
+
 /** Общите стилове на таблиците (AutoTable): тънки линии, без запълване. */
 function tableOptions(extra) {
   return Object.assign({
@@ -489,6 +507,42 @@ async function examData(data, grade, typeKey) {
   };
 }
 
+/**
+ * Баловете от едно класиране: общите и по пол (g - null, когато няма данни по пол; g.m / g.f - null,
+ * когато няма данни само за единия). Общият минимум е по-ниският от двата, а общият максимум -
+ * по-високият. Разлика над 1 точка е грешка във файла на РУО (напр. 3-то класиране в Монтана
+ * през 2025) - тогава важат само общите балове.
+ */
+function baloveSlot(s) {
+  const m = isNum(s.minMale) ? { min: s.minMale, max: s.maxMale } : null;
+  const f = isNum(s.minFemale) ? { min: s.minFemale, max: s.maxFemale } : null;
+  const both = [m, f].filter(Boolean);
+  const agrees = both.length > 0 && Math.abs(Math.min(...both.map((v) => v.min)) - s.min) <= 1
+    && Math.abs(Math.max(...both.map((v) => v.max)) - s.max) <= 1;
+  return { min: s.min, max: s.max, g: agrees ? { m, f } : null };
+}
+
+/**
+ * Една година на паралелка: първото класиране с данни (min, max, g) и последното (last). По пол
+ * last.g е последното класиране с данни за пола; null - последното е без данни по пол.
+ */
+function baloveYear(raw) {
+  const slots = (raw || []).map((s) => (s ? baloveSlot(s) : null));
+  const firstNo = slots.findIndex(Boolean);
+  if (firstNo < 0) {
+    return null;
+  }
+  const lastOf = (has) => slots.reduce((acc, s, no) => (s && has(s) ? no : acc), -1);
+  const lastNo = lastOf(() => true);
+  const first = slots[firstNo];
+  const lastFor = (key) => {
+    const no = lastOf((s) => s.g && s.g[key]);
+    return no < 0 ? null : { min: slots[no].g[key].min, no };
+  };
+  return Object.assign({ last: { min: slots[lastNo].min, no: lastNo,
+    g: first.g && slots[lastNo].g ? { m: lastFor('m'), f: lastFor('f') } : null } }, first);
+}
+
 /** Баловете на училището: паралелките с мин./макс. бал по години (null - градът няма балове). */
 async function baloveData(data) {
   const slug = data.city && data.city.slug;
@@ -507,21 +561,7 @@ async function baloveData(data) {
   const years = doc.years;
   const profiles = school.profiles.map((p) => ({
     name: p.name,
-    per: years.map((y) => {
-      const slots = p.years && p.years[y];
-      if (!slots) {
-        return null;
-      }
-      const firstNo = slots.findIndex(Boolean);
-      if (firstNo < 0) {
-        return null;
-      }
-      let lastNo = slots.length - 1;
-      while (!slots[lastNo]) {
-        lastNo--;
-      }
-      return { min: slots[firstNo].min, max: slots[firstNo].max, firstNo, lastMin: slots[lastNo].min, lastNo };
-    })
+    per: years.map((y) => baloveYear(p.years && p.years[y]))
   })).filter((p) => p.per.some(Boolean));
   if (!profiles.length) {
     return null;
@@ -548,7 +588,7 @@ function aheadShare(rank, total) {
 
 /**
  * Факти по строги правила - само силни страни, спокоен тон, по един за изпит (без такива секцията липсва).
- * {text, apart}: text може да е списък от варианти - първият, който се събира на един ред; apart - с празен ред преди него.
+ * {text, apart}: text може да е списък от варианти - първият, който се събира на един ред (\n - нов ред); apart - с празен ред преди него.
  */
 function highlights(ctx) {
   const out = [];
@@ -621,7 +661,16 @@ function highlights(ctx) {
     const n = b.active.length;
     const count = n + (n === 1 ? ' паралелка' : ' паралелки');
     const range = n === 1 ? fmt(mins[0]) : fmt(Math.min(...mins)) + ' - ' + fmt(Math.max(...mins));
-    picked.push({ apart: true, text: [
+    // С данни по пол за всички паралелки - по един диапазон за момчета и за момичета.
+    const byGender = GENDERS.map((g) => {
+      const v = b.active.map((p) => p.per[b.li].g && p.per[b.li].g[g.key]).filter(Boolean).map((x) => x.min);
+      const lo = Math.min(...v);
+      const hi = Math.max(...v);
+      return v.length ? g.label + ' ' + (lo === hi ? fmt(lo) : fmt(lo) + ' - ' + fmt(hi)) : null;
+    });
+    const gendered = b.active.every((p) => p.per[b.li].g) && byGender.every(Boolean);
+    picked.push({ apart: true, text: gendered
+      ? 'Прием след 7 клас: ' + count + ' през ' + b.latestYear + ' г.\nМин. бал на 1-во класиране: ' + byGender.join(', ') : [
       'Прием след 7 клас: ' + count + ' през ' + b.latestYear + ' г., мин. бал на 1-во класиране ' + (n === 1 ? range : 'от ' + fmt(Math.min(...mins)) + ' до ' + fmt(Math.max(...mins))),
       'Прием след 7 клас: ' + count + ' през ' + b.latestYear + ' г., мин. бал на 1-во класиране ' + range,
       'Прием след 7 клас ' + b.latestYear + ': ' + count + ', мин. бал на 1-во класиране ' + range
@@ -1096,15 +1145,22 @@ function drawNeighbors(ctx) {
 function drawBalove(ctx) {
   const { doc } = ctx;
   const b = ctx.balove;
+  const all = [...b.active, ...b.rest];
+  const li = b.li;
+  const barsByGender = b.active.some((p) => p.per[li].g);
+  const byGender = baloveByGender(b);
   pageTitle(doc, 'Прием след 7 клас', ['Балове от класиранията на РУО', b.cityName, span(b.firstYear, b.latestYear)].join(' · '));
-  let y = paragraph(doc, 'Минималният бал е най-ниският бал, с който е приет ученик в паралелката, а максималният - най-високият. '
-    + 'На следващите класирания се освобождават места и минималният бал обикновено пада.', M, 118, CW, 9, C.text2);
+  let y = paragraph(doc, byGender
+    ? 'Минималният бал е балът на последното прието момче или момиче, а максималният - най-високият. По-ниският от двата минимума '
+      + '(удебелен в таблицата) е минималният бал на паралелката. На следващите класирания се освобождават места и минималният бал обикновено пада.'
+    : 'Минималният бал е най-ниският бал, с който е приет ученик в паралелката, а максималният - най-високият. '
+      + 'На следващите класирания се освобождават места и минималният бал обикновено пада.', M, 118, CW, 9, C.text2);
 
-  // Паралелките от последната година: от минималния до максималния бал на първото класиране.
+  // Паралелките от последната година: от минималния до максималния бал на първото класиране -
+  // по един ред за момчета и за момичета или само общите балове, когато няма данни по пол.
   y += 26;
   blockTitle(doc, y, 'Паралелки през ' + b.latestYear + ' г.', 'от минималния до максималния бал на 1-во класиране');
   y += 14;
-  const li = b.li;
   const lo = Math.floor(Math.min(...b.active.map((p) => p.per[li].min)) / 10) * 10;
   const hi = Math.ceil(Math.max(...b.active.map((p) => p.per[li].max)) / 10) * 10;
   const labelW = 214;
@@ -1112,38 +1168,63 @@ function drawBalove(ctx) {
   const ax1 = W - M - 40;
   const xAt = (v) => (hi > lo ? ax0 + (ax1 - ax0) * (v - lo) / (hi - lo) : (ax0 + ax1) / 2);
   const step = [5, 10, 20, 25, 50, 100].find((s) => (hi - lo) / s <= 6) || 100;
-  const gridTop = y;
-  b.active.forEach((p) => {
-    font(doc, 'normal', 8, C.ink);
-    const ls = doc.splitTextToSize(p.name, labelW).slice(0, 2);
-    const rh = ls.length > 1 ? 24 : 17;
-    const cy = y + rh / 2;
-    ls.forEach((l, k) => doc.text(l, M, cy + 2.8 - (ls.length - 1) * 4.6 + k * 9.2));
-    const v = p.per[li];
-    const x1 = xAt(v.min);
-    const x2 = xAt(v.max);
-    fill(doc, C.primarySoft2);
+  const common = { label: 'общо - няма данни по пол', color: C.primary, soft: C.primarySoft2, mark: dot };
+  const bar = (x1, x2, cy, look) => {
+    fill(doc, look.soft);
     doc.roundedRect(x1 - 3.5, cy - 3.5, Math.max(7, x2 - x1 + 7), 7, 3.5, 3.5, 'F');
-    fill(doc, C.primary);
-    doc.circle(x1, cy, 3, 'F');
+    fill(doc, look.color);
+    look.mark(doc, x1, cy, 3);
     if (x2 - x1 > 1) {
-      doc.circle(x2, cy, 3, 'F');
+      look.mark(doc, x2, cy, 3);
     }
-    font(doc, 'medium', 7.5, C.ink);
-    doc.text(fmt(v.min), x1 - 7, cy + 2.6, { align: 'right' });
-    font(doc, 'normal', 7.5, C.muted);
-    doc.text(fmt(v.max), x2 + 7, cy + 2.6);
-    y += rh;
+  };
+  const LANE = 12;
+  font(doc, 'normal', 8, C.ink);
+  const rows = b.active.map((p) => {
+    const v = p.per[li];
+    const lanes = v.g ? GENDERS.map((g) => ({ look: g, v: v.g[g.key] })) : [{ look: common, v }];
+    const ls = doc.splitTextToSize(p.name, labelW).slice(0, 2);
+    return { lanes, ls, rh: Math.max(ls.length > 1 ? 24 : 17, lanes.length * LANE + 7) };
   });
+  const gridBottom = y + rows.reduce((sum, r) => sum + r.rh, 0);
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
     stroke(doc, C.line, 0.5);
     doc.setLineDashPattern([1, 2], 0);
-    doc.line(xAt(v), gridTop - 4, xAt(v), y + 2);
+    doc.line(xAt(v), y - 4, xAt(v), gridBottom + 2);
     doc.setLineDashPattern([], 0);
     font(doc, 'normal', 7, C.faint);
-    doc.text(String(v), xAt(v), y + 12, { align: 'center' });
+    doc.text(String(v), xAt(v), gridBottom + 12, { align: 'center' });
   }
+  rows.forEach(({ lanes, ls, rh }, i) => {
+    if (barsByGender && i > 0) {
+      hline(doc, M, W - M, y, C.line, 0.4);
+    }
+    const cy = y + rh / 2;
+    font(doc, 'normal', 8, C.ink);
+    ls.forEach((l, k) => doc.text(l, M, cy + 2.8 - (ls.length - 1) * 4.6 + k * 9.2));
+    lanes.forEach((lane, k) => {
+      const ly = cy + (k - (lanes.length - 1) / 2) * LANE;
+      if (!lane.v) {
+        font(doc, 'normal', 7.5, C.faint);
+        doc.text(lane.look.label + ' - няма данни', ax0 - 3.5, ly + 2.6);
+        return;
+      }
+      const x1 = xAt(lane.v.min);
+      const x2 = xAt(lane.v.max);
+      bar(x1, x2, ly, lane.look);
+      font(doc, 'medium', 7.5, C.ink);
+      doc.text(fmt(lane.v.min), x1 - 7, ly + 2.6, { align: 'right' });
+      font(doc, 'normal', 7.5, C.muted);
+      doc.text(fmt(lane.v.max), x2 + 7, ly + 2.6);
+    });
+    y += rh;
+  });
   y += 14;
+  if (barsByGender) {
+    y += 16;
+    const looks = b.active.every((p) => p.per[li].g) ? GENDERS : [...GENDERS, common];
+    legend(doc, M, y, looks.map((look) => ({ swatch: (x, sy) => bar(x + 3.5, x + 13, sy, look), label: look.label })));
+  }
 
   // История по години (активните паралелки първо).
   y += 30;
@@ -1152,19 +1233,18 @@ function drawBalove(ctx) {
     y = TOP + 26;
   }
   blockTitle(doc, y, 'Минимален бал на 1-во класиране по години', '"-" - паралелката не е обявена или няма данни');
-  const head = ['Паралелка', ...b.years.map(String), 'Последно класиране ' + b.latestYear];
-  const body = [...b.active, ...b.rest].map((p) => {
-    const lastV = p.per[li];
-    return [p.name, ...p.per.map((v) => (v ? fmt(v.min) : '-')),
-      lastV ? fmt(lastV.lastMin) + ' (' + KLASIRANE[lastV.lastNo] + ')' : '-'];
-  });
-  const restFrom = b.active.length;
-  doc.autoTable(tableOptions({
+  const { head, body, columnStyles } = byGender ? baloveRowsByGender(b, all) : baloveRows(b, all);
+  const nameOf = (d) => all[d.row.raw.p];
+  const options = tableOptions();
+  if (byGender) {
+    options.margin.bottom += 34; // място за бележката под таблицата - тя обяснява "общ"
+  }
+  doc.autoTable(Object.assign(options, {
     head: [head],
     body,
     startY: y + 8,
     rowPageBreak: 'avoid',
-    columnStyles: { 0: { halign: 'left', cellWidth: 200 }, [b.years.length + 1]: { cellWidth: 96 } },
+    columnStyles,
     didParseCell: (d) => {
       if (d.column.index === 0) {
         d.cell.styles.halign = 'left';
@@ -1172,21 +1252,96 @@ function drawBalove(ctx) {
       if (d.section !== 'body') {
         return;
       }
-      if (d.row.index >= restFrom && d.column.index === 0) {
+      if (d.column.index === 0 && !nameOf(d).per[li]) {
         d.cell.styles.textColor = C.muted;
       }
-      if (d.cell.raw === '-') {
+      if (d.cell.text.join('') === '-') {
         d.cell.styles.textColor = C.faint;
-      } else if (d.column.index === b.years.length && d.row.index < restFrom) {
-        d.cell.styles.fontStyle = 'medium';
+        d.cell.styles.fontStyle = 'normal';
+      }
+    },
+    didDrawCell: (d) => {
+      const g = d.section === 'body' && d.cell.raw && d.cell.raw.gender;
+      if (g) {
+        fill(doc, g.color);
+        g.mark(doc, d.cell.x + 8, d.cell.y + d.cell.height / 2, 2.4);
       }
     }
   }));
   const fy = doc.lastAutoTable.finalY + 16;
   if (fy < BOTTOM - 10) {
-    paragraph(doc, 'Последно класиране - минималният бал на последното класиране с данни (в скоби - кое е то). '
+    paragraph(doc, 'Последно класиране - минималният бал на последното класиране с данни' + (byGender ? ' за пола' : '') + ' (в скоби - кое е то). '
+      + (byGender && all.some((p) => p.per.some((v) => v && !v.g)) ? '"общ" - няма данни по пол, балът е общият за момчета и момичета. ' : '')
       + 'Имената на паралелките са както в класиранията на РУО.', M, fy, CW, 8, C.muted);
   }
+}
+
+/** Има ли поне една година на паралелка с данни по пол - тогава разделът е по пол. */
+const baloveByGender = (b) => [...b.active, ...b.rest].some((p) => p.per.some((v) => v && v.g));
+
+const lastCell = (last) => (last ? fmt(last.min) + ' (' + KLASIRANE[last.no] + ')' : '-');
+
+/** Историята на минималните балове без данни по пол: ред за паралелка. */
+function baloveRows(b, all) {
+  const n = b.years.length;
+  return {
+    head: ['Паралелка', ...b.years.map(String), 'Последно класиране ' + b.latestYear],
+    body: all.map((p, i) => Object.assign([p.name, ...p.per.map((v, k) => (v
+      ? { content: fmt(v.min), styles: { fontStyle: k === n - 1 && p.per[b.li] ? 'medium' : 'normal' } } : '-')),
+    lastCell(p.per[b.li] && p.per[b.li].last)], { p: i })),
+    columnStyles: { 0: { halign: 'left', cellWidth: 200 }, [n + 1]: { cellWidth: 96 } }
+  };
+}
+
+/**
+ * Същата история по пол: ред за момчета и ред за момичета. Година без данни по пол е една обща
+ * клетка за двата реда ("общ"), паралелка изцяло без данни по пол - един ред. Удебелен е
+ * по-ниският минимум - той е минималният бал на паралелката.
+ */
+function baloveRowsByGender(b, all) {
+  const n = b.years.length;
+  const PAD = { top: 3.8, bottom: 3.8, left: 15, right: 2 }; // мястото вляво е за знака на пола
+  const body = [];
+  all.forEach((p, i) => {
+    const last = p.per[b.li] && p.per[b.li].last;
+    const row = (cells) => body.push(Object.assign(cells, { p: i }));
+    if (!p.per.some((v) => v && v.g)) {
+      row([p.name, { content: 'общ', styles: { textColor: C.muted, halign: 'left', cellPadding: PAD } },
+        ...p.per.map((v) => (v ? { content: fmt(v.min), styles: { fontStyle: 'bold' } } : '-')), lastCell(last)]);
+      return;
+    }
+    const merged = (content, fontStyle = 'normal') => ({ content, rowSpan: 2, styles: { fontStyle } });
+    GENDERS.forEach((g, gi) => {
+      const cells = gi ? [] : [merged(p.name)];
+      cells.push({ content: g.label, gender: g, styles: { halign: 'left', cellPadding: PAD } });
+      p.per.forEach((v) => {
+        if (v && v.g) {
+          const own = v.g[g.key];
+          const other = v.g[g.key === 'm' ? 'f' : 'm'];
+          cells.push({ content: own ? fmt(own.min) : '-', styles: { fontStyle: own && (!other || own.min <= other.min) ? 'bold' : 'normal' } });
+        } else if (!gi) {
+          cells.push(v ? merged(fmt(v.min) + ' общ', 'bold') : merged('-'));
+        }
+      });
+      if (last && last.g) {
+        cells.push({ content: lastCell(last.g[g.key]) });
+      } else if (!gi) {
+        cells.push(merged(last ? lastCell(last) + ' общ' : '-'));
+      }
+      if (!gi) {
+        cells.filter((c) => !c.rowSpan).forEach((c) => {
+          c.styles = Object.assign({ lineWidth: 0 }, c.styles);
+        });
+      }
+      row(cells);
+    });
+  });
+  return {
+    head: ['Паралелка', { content: 'Пол', styles: { halign: 'left', cellPadding: PAD } },
+      ...b.years.map(String), 'Последно класиране ' + b.latestYear],
+    body,
+    columnStyles: { 0: { halign: 'left', cellWidth: 168 }, 1: { cellWidth: 62 }, [n + 2]: { cellWidth: 92 } }
+  };
 }
 
 function drawMethod(ctx) {
@@ -1210,7 +1365,8 @@ function drawMethod(ctx) {
   }
   if (ctx.balove) {
     items.push(['Прием след 7 клас', 'Баловете са от класиранията на РУО - минималният и максималният бал на приетите ученици за всяка паралелка. '
-      + 'Балът се образува от резултатите от НВО 7 клас и оценки от свидетелството по правила, определени за всяка паралелка.']);
+      + 'Балът се образува от резултатите от НВО 7 клас и оценки от свидетелството по правила, определени за всяка паралелка.'
+      + (baloveByGender(ctx.balove) ? ' Данните не показват дали паралелката приема момчета и момичета поотделно - ако ги класира заедно, важи по-ниският от двата минимума.' : '')]);
   }
   const from = ctx.exams.map((ex) => ex.meta.heading + ' - от ' + displayRange(ex.grade, ex.rows[ex.rows.length - 1].year).from + ' г.');
   const gap = ctx.exams.some((ex) => ex.rows.some((r) => r.skip)) ? ' НВО 4 клас не е провеждано през 2020 г.' : '';
