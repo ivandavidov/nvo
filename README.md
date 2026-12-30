@@ -20,7 +20,7 @@
 - **Тъмна/светла тема** - следва настройката на устройството, с бутон за смяна
 - **Вграждане (embed)** - графиките могат да се вграждат в други сайтове чрез iframe ([документация](https://ivandavidov.github.io/nvo/embed/))
 - **Обобщена статистика** - преглед на общите тенденции по класове и години
-- **JSON API** - статичен API с данни за училища, градове и класации ([документация](https://ivandavidov.github.io/nvo/api/v1/))
+- **JSON API** - статичен API с данни за училища, градове, класации, ДЗИ по предмети, балове и тестове ([документация](https://ivandavidov.github.io/nvo/api/v1/))
 - **Блог** - статии, анализи и ръководства за родители ([блог](https://ivandavidov.github.io/nvo/blog/))
 - **Kaggle dataset** - CSV данни и анализ notebook ([Kaggle](https://www.kaggle.com/datasets/johnddavidson/bulgarian-school-exam-results-20182025))
 

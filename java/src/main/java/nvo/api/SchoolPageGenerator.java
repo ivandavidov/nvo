@@ -325,8 +325,13 @@ public class SchoolPageGenerator {
             ctx.put("noDataFrom", java.util.Arrays.stream(GRADE_KEYS).filter(grades::has)
                     .mapToInt(g -> ProjectConfig.DISPLAY_FROM.get(g)).min().orElse(0));
         }
-        // Същият документ като в API-то - за графиките и PDF (js/pages/school.js).
-        ctx.put("inlined", gson.toJson(doc).replace("</", "<\\/"));
+        // Същият документ като в API-то - за графиките и PDF (js/pages/school.js), но без резултатите
+        // от ДЗИ по предмети: страницата не ги показва.
+        JsonObject inlined = doc.deepCopy();
+        if (inlined.getAsJsonObject("grades").has("12")) {
+            inlined.getAsJsonObject("grades").getAsJsonObject("12").remove("subjects");
+        }
+        ctx.put("inlined", gson.toJson(inlined).replace("</", "<\\/"));
         return SiteLayout.render("school", ctx);
     }
 

@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -60,6 +61,14 @@ public class NvoDziNormalizer {
         worker.reformat("dzi-2025", ',', "ГР.", 2, 4, 3, 6, -1, 5, -1, 8, 7, 74, 73);
         worker.reformat("dzi-2026", ',', "ГР.", 2, 4, 3, 6, -1, 5, -1, 8, 7, 74, 73);
 
+        // Всички изпити от ДЗИ поотделно (само за API-то): кодът и името са на различно място до 2021 г. и след това.
+        for (int year = 2018; year <= 2021; year++) {
+            worker.reformatSubjects(year, ',', "ГР.", 2, 3, 4);
+        }
+        for (int year = 2022; year <= 2026; year++) {
+            worker.reformatSubjects(year, ',', "ГР.", 2, 4, 3);
+        }
+
         Files.copy(Path.of(BASE_DIR_NORMALIZED + "nvo-4-2019-normalized.csv"),
                 Path.of(BASE_DIR_NORMALIZED + "nvo-4-2020-normalized.csv"),
                 StandardCopyOption.REPLACE_EXISTING);
@@ -98,10 +107,86 @@ public class NvoDziNormalizer {
         System.out.println("Normalized data: " + inputFileName);
     }
 
+    /**
+     * ДЗИ по предмети: data/normalized/dzi-subjects-{year}-normalized.csv, един ред за всеки изпит на
+     * всяко училище (само изпитите с ученици и успех). Училищата са същите като в dzi-{year}-normalized.csv.
+     */
+    private void reformatSubjects(int year, char separator, String cityPrefix, int cityPos, int codePos, int namePos)
+            throws Exception {
+        List<String[]> lines = readCSV("dzi-" + year, separator);
+        Map<Integer, DziExam> columns = examColumns(lines, codePos);
+
+        List<String[]> resultLines = new ArrayList<>();
+        for(Cities.City city : Cities.ORDERED) {
+            for(String[] line : lines) {
+                if(!isInCity(line, city.fullName(), cityPrefix, cityPos, codePos, namePos)) {
+                    continue;
+                }
+                columns.forEach((pos, exam) -> {
+                    String students = line[pos].trim();
+                    String score = line[pos + 1].trim().replace(',', '.');
+                    // Без ученици или без въведен успех (0 или празно) - както при ДЗИ-2 в parseCity.
+                    if(students.isEmpty() || Integer.parseInt(students) == 0
+                            || score.isEmpty() || Double.parseDouble(score) == 0) {
+                        return;
+                    }
+                    resultLines.add(new String[] {city.fullName(), canonicalCode(line[codePos]), cleanName(line[namePos]),
+                            exam.key(), score, students});
+                });
+            }
+        }
+
+        String name = "dzi-subjects-" + year;
+        writeCSV(name, new String[] {"Град", "Код", "Име", "Изпит", "Успех", "Ученици"}, resultLines);
+        System.out.println("Normalized data: " + name + " (" + columns.size() + " изпита)");
+    }
+
+    /**
+     * Колоните с броя ученици → изпитът (успехът е в следващата колона). Заглавието е на 1-3 реда, а в
+     * 2023 г. името на предмета е само над първата от колоните му. Непознат предмет спира нормализирането.
+     */
+    private static Map<Integer, DziExam> examColumns(List<String[]> lines, int codePos) {
+        int headerRows = 0;
+        while(!canonicalCode(lines.get(headerRows)[codePos]).matches("\\d+")) {
+            headerRows++;
+        }
+
+        Map<Integer, DziExam> columns = new LinkedHashMap<>();
+        String subject = "";
+        for(int pos = 5; pos + 1 < lines.get(0).length; pos += 2) {
+            if(!lines.get(0)[pos].isBlank()) {
+                subject = lines.get(0)[pos];
+            }
+            StringBuilder label = new StringBuilder(subject);
+            StringBuilder next = new StringBuilder();
+            for(int row = 0; row < headerRows; row++) {
+                if(row > 0) {
+                    label.append(' ').append(lines.get(row)[pos]);
+                }
+                next.append(lines.get(row)[pos + 1]).append(' ');
+            }
+            if(!label.toString().contains("Бр") || !next.toString().contains("Ср")) {
+                throw new IllegalStateException("Очакват се колони \"брой\" и \"среден успех\", а са: " + label + " / " + next);
+            }
+            DziExam exam = DziExam.fromLabel(label.toString());
+            if(exam != null && columns.containsValue(exam)) {
+                throw new IllegalStateException("Две колони за " + exam.key() + ": " + label);
+            }
+            if(exam != null) {
+                columns.put(pos, exam);
+            }
+        }
+        return columns;
+    }
+
     private void writeCSV(String outputFileName, List<String[]> resultLines) throws IOException {
+        writeCSV(outputFileName, new String[] {"Град", "Код", "Име", "БЕЛ", "МАТ", "Уч. БЕЛ", "Уч. МАТ"}, resultLines);
+    }
+
+    private void writeCSV(String outputFileName, String[] header, List<String[]> resultLines) throws IOException {
         StringWriter writer = new StringWriter();
         CSVWriter csvWriter = new CSVWriter(writer);
-        csvWriter.writeNext(new String[] {"Град", "Код", "Име", "БЕЛ", "МАТ", "Уч. БЕЛ", "Уч. МАТ"});
+        csvWriter.writeNext(header);
         csvWriter.writeAll(resultLines);
         String result = writer.toString();
         csvWriter.close();
@@ -151,6 +236,13 @@ public class NvoDziNormalizer {
             "2308778",  // ОУ "Стефан Стефанов", с. Гара Елин Пелин - не гр. Елин Пелин
             "2407135"); // НУ "Братя Жекови", с. Елхово, общ. Николаево - не гр. Елхово
 
+    /**
+     * Градове, които файловете на МОН записват като село ("С.КУКЛЕН", "С. КУКЛЕН"). За Куклен така е до
+     * 2025 г. включително, а от 2026 г. е "ГР.КУКЛЕН" - общината и кодовете на двете му училища са същите.
+     * Само за град, чието име не носи и друго село с училище във файловете (вж. VILLAGE_SCHOOLS).
+     */
+    private static final Set<String> TOWNS_AS_VILLAGES = Set.of("Куклен");
+
     /** Код във вида "800-08" - втората група е загубила нулите накрая (вж. canonicalCode). */
     private static final Pattern TRUNCATED_CODE = Pattern.compile("(\\d{3})-(\\d{1,2})");
 
@@ -170,31 +262,43 @@ public class NvoDziNormalizer {
         return CODE_ALIASES.getOrDefault(code, code);
     }
 
+    /** Дали училището от реда се показва към града: в самия град или частно училище в същата област. */
+    private static boolean isInCity(String[] line, String city, String cityPrefix, int cityPos, int codePos, int namePos) {
+        final String cityPrefixFinal = city.equals("София") ? "" : cityPrefix;
+        final String cityFinal = city.equals("София") ? "София-град" : city;
+        final int cityPosFinal = city.equals("София") ? 0 : cityPos;
+
+        boolean writtenAsVillage = TOWNS_AS_VILLAGES.contains(city)
+                && line[cityPos].replace(" ", "").equalsIgnoreCase("С." + city);
+
+        if(!writtenAsVillage && !line[cityPosFinal].equalsIgnoreCase(cityPrefixFinal + cityFinal)) {
+            // Check if this is the wrong county or if this is not a private school
+            if(!line[0].toUpperCase().contains(city.toUpperCase()) || (
+                                                    !line[namePos].toUpperCase().contains("ЧАСТН")
+                                                 && !line[namePos].toUpperCase().contains("ЧНУ")
+                                                 && !line[namePos].toUpperCase().contains("ЧОУ")
+                                                 && !line[namePos].toUpperCase().contains("ЧСУ")
+                                                 )
+            ) {
+                return false;
+            }
+        }
+
+        return !VILLAGE_SCHOOLS.contains(canonicalCode(line[codePos]));
+    }
+
+    private static String cleanName(String name) {
+        return name.replaceAll("\"", "").replaceAll("\\s+", " ");
+    }
+
     private List<String[]> parseCity(List<String[]> lines, String city, String cityPrefix, int cityPos,
                                      int codePos, int namePos,
                                      int belPos, int matPos, int belNumPos, int matNumPos,
                                      int firstSubjectPos, int firstSubjectNumPos,
                                      int lastSubjectPos, int lastSubjectNumPos) {
-        final String cityPrefixFinal = city.equals("София") ? "" : cityPrefix;
-        final String cityFinal = city.equals("София") ? "София-град" : city;
-        final int cityPosFinal = city.equals("София") ? 0 : cityPos;
-
         List<String[]> schools = new LinkedList<>();
         for(String[] line : lines) {
-            if(!line[cityPosFinal].equalsIgnoreCase(cityPrefixFinal + cityFinal)) {
-                // Check if this is the wrong county or if this is not a private school
-                if(!line[0].toUpperCase().contains(city.toUpperCase()) || (
-                                                        !line[namePos].toUpperCase().contains("ЧАСТН")
-                                                     && !line[namePos].toUpperCase().contains("ЧНУ")
-                                                     && !line[namePos].toUpperCase().contains("ЧОУ")
-                                                     && !line[namePos].toUpperCase().contains("ЧСУ")
-                                                     )
-                ) {
-                    continue;
-                }
-            }
-
-            if(VILLAGE_SCHOOLS.contains(canonicalCode(line[codePos]))) {
+            if(!isInCity(line, city, cityPrefix, cityPos, codePos, namePos)) {
                 continue;
             }
 
@@ -242,7 +346,7 @@ public class NvoDziNormalizer {
 
             school[0] = city;
             school[1] = canonicalCode(line[codePos]);
-            school[2] = line[namePos].replaceAll("\"", "").replaceAll("\\s+", " ");
+            school[2] = cleanName(line[namePos]);
             school[3] = line[belPos].replace(',', '.');
 
             school[4] = matPos < 0 ? "" + (Math.floor(calculatedMat * 1000) / 1000) : line[matPos].replace(',', '.');

@@ -1,8 +1,13 @@
 package nvo.site;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.opencsv.CSVReader;
 import com.opencsv.CSVReaderBuilder;
 import com.opencsv.RFC4180ParserBuilder;
+import nvo.ExamSubject;
 import nvo.ProjectConfig;
 
 import java.io.IOException;
@@ -60,37 +65,12 @@ public final class TestsPageGenerator {
     private static final String RESOURCES = "ресурси";
     private static final Set<String> KINDS = Set.of(EXAM, KEY, MODEL, SAMPLE, TRIAL, REFERENCE, AUDIO, RESOURCES);
 
-    /** Предмет: името в CSV-то, адресът на страницата му (само ДЗИ) и краткият надпис. */
-    private record Subject(String name, String slug, String shortName) {
-    }
+    /** Стойностите в api/v1/tests.json (описани в IndexGenerator). */
+    private static final Map<String, String> API_KINDS = Map.of(EXAM, "exam", KEY, "answers", MODEL, "model",
+            SAMPLE, "sample", TRIAL, "trial", REFERENCE, "reference", AUDIO, "audio", RESOURCES, "resources");
+    private static final Map<String, String> API_SESSIONS = Map.of("май", "may", "август", "august");
 
-    private static final List<Subject> SUBJECTS = List.of(
-            new Subject(BEL, "bel", "БЕЛ"),
-            new Subject(MAT, "matematika", MAT),
-            new Subject("Английски език", "angliyski", "Английски"),
-            new Subject("Немски език", "nemski", "Немски"),
-            new Subject("Френски език", "frenski", "Френски"),
-            new Subject("Испански език", "ispanski", "Испански"),
-            new Subject("Италиански език", "italianski", "Италиански"),
-            new Subject("Руски език", "ruski", "Руски"),
-            new Subject("Чужд език", null, "Чужд език"),
-            new Subject("Биология и здравно образование", "biologiya", "Биология"),
-            new Subject("Химия и опазване на околната среда", "himiya", "Химия"),
-            new Subject("Физика и астрономия", "fizika", "Физика"),
-            new Subject("История и цивилизации", "istoriya", "История"),
-            new Subject("География и икономика", "geografiya", "География"),
-            new Subject("Философия", "filosofiya", "Философия"),
-            new Subject("Предприемачество", "predpriemachestvo", "Предприемачество"),
-            new Subject("Информатика", "informatika", "Информатика"),
-            new Subject("Информационни технологии", "it", "ИТ"),
-            new Subject("Музика", "muzika", "Музика"),
-            new Subject("Изобразително изкуство", "izobrazitelno-izkustvo", "Изобразително изкуство"),
-            new Subject("Човекът и природата", null, "Човекът и природата"),
-            new Subject("Човекът и обществото", null, "Човекът и обществото"),
-            new Subject("Природни науки и екология", null, "Природни науки"),
-            new Subject("Обществени науки и гражданско образование", null, "Обществени науки"),
-            new Subject("Дигитални компетентности", null, "Дигитални компетентности"));
-
+    /** Предметите от матурите по групи - всеки от тях има своя страница 12/{key}/. */
     private static final Map<String, List<String>> DZI_GROUPS = new LinkedHashMap<>();
 
     static {
@@ -126,7 +106,7 @@ public final class TestsPageGenerator {
     private static final List<String> LANGUAGES = List.copyOf(LANGUAGE_ABBR.keySet());
 
     /** Един ред от CSV-то. */
-    private record Item(String grade, int year, String session, String kind, Subject subject, String level, String form,
+    private record Item(String grade, int year, String session, String kind, ExamSubject subject, String level, String form,
                         String variant, String answers, long bytes, String url) {
     }
 
@@ -150,8 +130,8 @@ public final class TestsPageGenerator {
     // ── Данните ─────────────────────────────────────────────────────────────
 
     private static List<Item> read() {
-        Map<String, Subject> byName = new HashMap<>();
-        SUBJECTS.forEach(s -> byName.put(s.name(), s));
+        Map<String, ExamSubject> byName = new HashMap<>();
+        ExamSubject.ALL.forEach(s -> byName.put(s.name(), s));
         List<Item> list = new ArrayList<>();
         Set<String> urls = new LinkedHashSet<>();
         Set<String> events = new LinkedHashSet<>();
@@ -165,7 +145,7 @@ public final class TestsPageGenerator {
                 if (c.length != 11) {
                     throw new IllegalStateException(where + "expected 11 columns, got " + c.length);
                 }
-                Subject subject = byName.get(c[4]);
+                ExamSubject subject = byName.get(c[4]);
                 if (subject == null || !KINDS.contains(c[3]) || !FORMS.contains(c[6])) {
                     throw new IllegalStateException(where + "unknown subject, kind or form: " + c[4] + " / " + c[3] + " / " + c[6]);
                 }
@@ -189,14 +169,57 @@ public final class TestsPageGenerator {
         return items.stream().filter(filter).toList();
     }
 
+    private static boolean hasPage(ExamSubject subject) {
+        return DZI_GROUPS.values().stream().anyMatch(keys -> keys.contains(subject.key()));
+    }
+
     /** Изпитните материали (в основните таблици); останалите са в "Модели и примерни задачи". */
     private static boolean isExam(Item i) {
         return Set.of(EXAM, KEY, AUDIO, RESOURCES).contains(i.kind());
     }
 
+    // ── API ─────────────────────────────────────────────────────────────────
+
+    /** api/v1/tests.json - целият списък, по реда на CSV-то. */
+    private void writeApi() throws IOException {
+        JsonObject root = new JsonObject();
+        JsonObject subjects = new JsonObject();
+        ExamSubject.ALL.stream().filter(s -> items.stream().anyMatch(i -> i.subject() == s))
+                .forEach(s -> subjects.addProperty(s.key(), s.name()));
+        root.add("subjects", subjects);
+
+        JsonArray tests = new JsonArray();
+        for (Item i : items) {
+            JsonObject t = new JsonObject();
+            t.addProperty("grade", Integer.parseInt(i.grade()));
+            t.addProperty("year", i.year());
+            t.addProperty("session", API_SESSIONS.get(i.session()));
+            t.addProperty("kind", API_KINDS.get(i.kind()));
+            t.addProperty("subject", i.subject().key());
+            t.addProperty("level", orNull(i.level()));
+            t.addProperty("form", orNull(i.form()));
+            t.addProperty("variant", orNull(i.variant()));
+            t.addProperty("hasAnswers", i.answers().isEmpty() ? null : i.answers().equals("да"));
+            t.addProperty("bytes", i.bytes() == 0 ? null : i.bytes());
+            t.addProperty("url", i.url());
+            tests.add(t);
+        }
+        root.add("tests", tests);
+
+        // Без HTML екраниране: "=" и "&" в адресите остават четими.
+        Gson gson = new GsonBuilder().serializeNulls().disableHtmlEscaping().create();
+        Files.writeString(Path.of(ProjectConfig.DOCS_API_V1_DIR, "tests.json"), gson.toJson(root) + "\n");
+        System.out.println("Generated: tests.json (" + tests.size() + " files)");
+    }
+
+    private static String orNull(String value) {
+        return value.isEmpty() ? null : value;
+    }
+
     // ── Страниците ──────────────────────────────────────────────────────────
 
     private void generate() throws IOException {
+        writeApi();
         int pages = 0;
         for (String grade : List.of("4", "7", "10")) {
             nvoPage(grade);
@@ -204,8 +227,8 @@ public final class TestsPageGenerator {
         }
         dziPage();
         pages++;
-        for (Subject s : SUBJECTS) {
-            if (s.slug() != null) {
+        for (ExamSubject s : ExamSubject.ALL) {
+            if (hasPage(s)) {
                 subjectPage(s);
                 pages++;
             }
@@ -254,14 +277,12 @@ public final class TestsPageGenerator {
     private void dziPage() throws IOException {
         List<Item> exams = select(i -> i.grade().equals("12") && isExam(i));
         String range = range(exams);
-        Map<String, Subject> bySlug = new HashMap<>();
-        SUBJECTS.stream().filter(s -> s.slug() != null).forEach(s -> bySlug.put(s.slug(), s));
 
         List<Map<String, Object>> groups = new ArrayList<>();
         DZI_GROUPS.forEach((label, slugs) -> {
             List<Map<String, Object>> cards = new ArrayList<>();
             for (String slug : slugs) {
-                Subject s = bySlug.get(slug);
+                ExamSubject s = ExamSubject.byKey(slug);
                 List<Item> own = exams.stream().filter(i -> i.subject() == s).toList();
                 cards.add(Map.of("slug", slug, "name", s.name(), "range", range(own), "count", tests(own)));
             }
@@ -282,7 +303,7 @@ public final class TestsPageGenerator {
         write(DIR + "/12", "tests", ctx);
     }
 
-    private void subjectPage(Subject subject) throws IOException {
+    private void subjectPage(ExamSubject subject) throws IOException {
         List<Item> exams = select(i -> i.grade().equals("12") && i.subject() == subject && isExam(i));
         String range = range(exams);
         String inText = lower(subject.name());
@@ -298,11 +319,11 @@ public final class TestsPageGenerator {
                         List.of(sessionTable("izpiti", range(plain), plain, context))));
 
         List<Map<String, Object>> chips = new ArrayList<>();
-        DZI_GROUPS.values().forEach(slugs -> slugs.forEach(slug -> SUBJECTS.stream()
-                .filter(s -> slug.equals(s.slug()))
+        DZI_GROUPS.values().forEach(slugs -> slugs.forEach(slug -> ExamSubject.ALL.stream()
+                .filter(s -> slug.equals(s.key()))
                 .forEach(s -> chips.add(Map.of("slug", slug, "name", s.shortName(), "active", s == subject)))));
 
-        Map<String, Object> ctx = context(3, DIR + "/12/" + subject.slug() + "/", "12");
+        Map<String, Object> ctx = context(3, DIR + "/12/" + subject.key() + "/", "12");
         ctx.put("title", "Матура по " + inText + " - " + range + " - тестове (PDF)");
         ctx.put("description", "Тестовете от матурата (ДЗИ) по " + inText + " от " + range
                 + " г. - майска и августовска сесия, връзки към файловете на МОН.");
@@ -313,7 +334,7 @@ public final class TestsPageGenerator {
         ctx.put("results", Map.of("href", "../../../12/", "text", "Резултати на училищата"));
         ctx.put("subjects", chips);
         ctx.put("blocks", blocks);
-        write(DIR + "/12/" + subject.slug(), "tests", ctx);
+        write(DIR + "/12/" + subject.key(), "tests", ctx);
     }
 
     private void hubPage() throws IOException {
@@ -348,8 +369,8 @@ public final class TestsPageGenerator {
             cards.add(card);
         }
         List<Map<String, Object>> chips = new ArrayList<>();
-        DZI_GROUPS.values().forEach(slugs -> slugs.forEach(slug -> SUBJECTS.stream()
-                .filter(s -> slug.equals(s.slug()))
+        DZI_GROUPS.values().forEach(slugs -> slugs.forEach(slug -> ExamSubject.ALL.stream()
+                .filter(s -> slug.equals(s.key()))
                 .forEach(s -> chips.add(Map.of("slug", slug, "name", s.shortName())))));
 
         Map<String, Object> ctx = context(1, DIR + "/", "");
@@ -391,7 +412,7 @@ public final class TestsPageGenerator {
         }
         List<Map<String, Object>> columns = new ArrayList<>();
         for (String name : subjects) {
-            Subject s = subject(name);
+            ExamSubject s = subject(name);
             boolean language = LANGUAGES.contains(name);
             columns.add(column(language ? s.shortName() : name, language ? LANGUAGE_ABBR.get(name) : name.equals(BEL) ? "БЕЛ" : null));
         }
@@ -502,11 +523,11 @@ public final class TestsPageGenerator {
     /** Моделите на НВО: години по редове, предмети по колони. */
     private Map<String, Object> modelTable(List<Item> extras, String grade) {
         List<Item> own = extras.stream().filter(i -> i.kind().equals(MODEL)).toList();
-        List<Subject> subjects = SUBJECTS.stream().filter(s -> own.stream().anyMatch(i -> i.subject() == s)).toList();
+        List<ExamSubject> subjects = ExamSubject.ALL.stream().filter(s -> own.stream().anyMatch(i -> i.subject() == s)).toList();
         List<Map<String, Object>> rows = new ArrayList<>();
         for (int year : years(own)) {
             List<Map<String, Object>> cells = new ArrayList<>();
-            for (Subject s : subjects) {
+            for (ExamSubject s : subjects) {
                 cells.add(cell(own.stream().filter(i -> i.year() == year && i.subject() == s).toList(),
                         i -> named(i, "Модел"), "НВО " + grade + " клас, " + lower(s.name()) + ", " + year));
             }
@@ -628,7 +649,7 @@ public final class TestsPageGenerator {
 
     private static Map<String, Object> cell(List<Item> own, Function<Item, String> text, String context) {
         List<Item> sorted = new ArrayList<>(own);
-        sorted.sort(Comparator.comparingInt((Item i) -> SUBJECTS.indexOf(i.subject()))
+        sorted.sort(Comparator.comparingInt((Item i) -> ExamSubject.ALL.indexOf(i.subject()))
                 .thenComparingInt(i -> i.session().equals("август") ? 1 : 0)
                 .thenComparingInt(i -> FORMS.indexOf(i.form()))
                 .thenComparingInt(i -> List.of(EXAM, MODEL, TRIAL, SAMPLE, REFERENCE, KEY, AUDIO, RESOURCES).indexOf(i.kind()))
@@ -656,7 +677,7 @@ public final class TestsPageGenerator {
      * (ДЗИ) и името на файла - testove/12/bel/2026-may/... Едно и също е на всички страници с връзката.
      */
     private static String event(Item i) {
-        return DIR + "/" + i.grade() + "/" + (i.grade().equals("12") ? i.subject().slug() + "/" : "") + i.year()
+        return DIR + "/" + i.grade() + "/" + (i.grade().equals("12") ? i.subject().key() + "/" : "") + i.year()
                 + (i.session().equals("май") ? "-may" : i.session().equals("август") ? "-august" : "") + "/"
                 + i.url().substring(i.url().lastIndexOf('/') + 1);
     }
@@ -722,8 +743,8 @@ public final class TestsPageGenerator {
         return own.stream().map(Item::level).distinct().sorted().toList();
     }
 
-    private static Subject subject(String name) {
-        return SUBJECTS.stream().filter(s -> s.name().equals(name)).findFirst().orElseThrow();
+    private static ExamSubject subject(String name) {
+        return ExamSubject.ALL.stream().filter(s -> s.name().equals(name)).findFirst().orElseThrow();
     }
 
     // ── Помощни ─────────────────────────────────────────────────────────────

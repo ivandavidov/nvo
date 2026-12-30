@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 public final class ValueCheck {
 
     private static final Pattern EXAM_FILE = Pattern.compile("(?:nvo-(\\d+)|dzi)-\\d{4}(?:-[a-z]+)?-normalized\\.csv");
+    private static final Pattern SUBJECTS_FILE = Pattern.compile("dzi-subjects-\\d{4}-normalized\\.csv");
     private static final Pattern RUO_FILE = Pattern.compile("ruo-[a-z-]+-\\d{4}-normalized\\.csv");
 
     /** Най-ниският и най-високият възможен бал (същото като MIN_BAL и MAX_BAL в docs/js/core/bal.js). */
@@ -69,6 +70,8 @@ public final class ValueCheck {
             Matcher exam = EXAM_FILE.matcher(name);
             if (exam.matches()) {
                 check.checkExam(file, exam.group(1) == null ? "12" : exam.group(1));
+            } else if (SUBJECTS_FILE.matcher(name).matches()) {
+                check.checkSubjects(file);
             } else if (RUO_FILE.matcher(name).matches()) {
                 check.checkRuo(file);
             }
@@ -120,6 +123,25 @@ public final class ValueCheck {
                 } else if (students > 0 && score == 0) {
                     report(warnings, key, what + " (сайтът го приема за липсващ резултат)");
                 }
+            }
+        }
+    }
+
+    /** Град, Код, Име, Изпит, Успех, Ученици - ДЗИ по предмети, само изпитите с ученици и успех. */
+    private void checkSubjects(Path file) throws IOException, CsvException {
+        String source = source(file);
+        for (String[] row : read(file)) {
+            String where = source + ": " + String.join(", ", row);
+            String key = source + "|" + (row.length > 1 ? row[1] : "");
+            double[] v = numbers(row, 4, 6);
+            if (v == null) {
+                report(errors, key, where + " - липсва колона или стойност не е число");
+            } else if (!DziExam.ALL.containsKey(row[3])) {
+                report(errors, key, where + " - непознат изпит");
+            } else if (v[0] < 2 || v[0] > 6) {
+                report(errors, key, where + " - извън скалата " + range(2, 6));
+            } else if (v[1] < 1 || v[1] != Math.rint(v[1])) {
+                report(errors, key, where + " - невъзможен брой ученици");
             }
         }
     }

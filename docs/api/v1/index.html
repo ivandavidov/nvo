@@ -96,10 +96,21 @@
     pre.example { margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-4); overflow-x: auto; border-radius: var(--radius-sm);
       background: var(--surface-2); font-size: var(--fs-xs); line-height: 1.55; }
     .section-label { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-sm); font-weight: 650; }
-    .grade-endpoints { margin-top: var(--sp-2); }
+    .api-docs h2 { margin-bottom: var(--sp-3); }
+    .api-docs .endpoint + h2 { margin-top: var(--sp-6); }
+    .grade-endpoints { margin-top: var(--sp-6); }
+    .endpoint-body ul { padding-left: 1.25em; }
+    .endpoint-body li + li { margin-top: var(--sp-1); }
     @media (max-width: 640px) {
       .endpoint-desc { display: none; }
       .endpoint-header { gap: var(--sp-2); }
+      /* Полето и типът на един ред, описанието - под тях: трите колони не се побират на телефон. */
+      .schema-table, .schema-table tbody { display: block; }
+      .schema-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-3);
+        padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
+      .schema-table tr:first-child { display: none; }
+      .schema-table td { padding: 0; border: 0; overflow-wrap: anywhere; }
+      .schema-table td:nth-child(3) { grid-column: 1 / -1; color: var(--text-2); }
     }
   </style>
 </head>
@@ -190,6 +201,7 @@
       <h1 class="page-head__title">НВО &amp; ДЗИ API</h1>
       <p class="page-head__lead">Публично JSON API с резултати от НВО и ДЗИ (2018-2026). Без ключ и без ограничения - статични файлове, които се обновяват заедно със сайта.</p>
       <p class="muted text-sm">Резултатите са в оригиналния вид от МОН, от 2018 г. НВО след 7 клас за 2018 г. е по 65-точкова скала (сайтът показва данните от 2019 г. насам). Изключение са годините без изпит: НВО след 4 клас не е провеждано през 2020 г., а НВО след 10 клас започва през 2021 г. В данните тези години повтарят 2019 г., съответно 2021 г., за да няма празна година в средните за 3 години - вижте <code>noExamYears</code> в <code>index.json</code>.</p>
+      <p class="muted text-sm mt-2">При ДЗИ полетата <code>mat*</code> са за втория изпит: средният успех по всички предмети заедно, претеглен с броя на учениците. Резултатите по отделните предмети са в <code>12/subjects.json</code>.</p>
     </header>
     <div class="api-base">Base URL: <code>https://ivandavidov.github.io/nvo/api/v1</code></div>
 
@@ -212,7 +224,9 @@
   <tr><td>grades[].scaleMin</td><td class="type">number</td><td>Минимална стойност на скалата</td></tr>
   <tr><td>grades[].scaleMax</td><td class="type">number</td><td>Максимална стойност на скалата</td></tr>
   <tr><td>grades[].dataUrl</td><td class="type">string</td><td>Относителен път до пълните данни</td></tr>
+  <tr><td>grades[].subjectsUrl</td><td class="type">string</td><td>Относителен път до резултатите по предмети (само ДЗИ)</td></tr>
   <tr><td>grades[].noExamYears</td><td class="type">array</td><td>Години без изпит: <code>{year, copyOf}</code> - в данните годината <code>year</code> повтаря резултатите от <code>copyOf</code></td></tr>
+  <tr><td>…Url / rankingsPath</td><td class="type">string</td><td>Относителни пътища до справочниците, класациите, баловете и тестовете</td></tr>
 </table>
       </div>
     </div>
@@ -305,6 +319,7 @@
   <tr><td>grades.*.medianRank / medianAdjustedRank / medianTotal</td><td class="type">number</td><td>3-годишен медианен ранг</td></tr>
   <tr><td>grades.*.nationalRanks / nationalTotals</td><td class="type">array</td><td>Национален ранг по години (като yearsRange на класа; null = няма ранг)</td></tr>
   <tr><td>grades.*.cityRanks / cityTotals</td><td class="type">array</td><td>Ранг в града по години (null = няма ранг)</td></tr>
+  <tr><td>grades.12.subjects</td><td class="type">object</td><td>ДЗИ по предмети, както в <code>/12/subjects.json</code>: ключ на изпита → {score, students}</td></tr>
 </table>
       </div>
     </div>
@@ -376,8 +391,8 @@
   <tr><td>schools.*.financing</td><td class="type">string</td><td>Вид според финансирането в регистъра на МОН: state (държавно), municipal (общинско), private (частно), religious (духовно)</td></tr>
   <tr><td>schools.*.belScore</td><td class="type">array</td><td>Резултати БЕЛ (0-100, null = няма данни)</td></tr>
           <tr><td>schools.*.matScore</td><td class="type">array</td><td>Резултати МАТ (0-100, null = няма данни)</td></tr>
-  <tr><td>schools.*.belStudents</td><td class="type">array</td><td>Брой ученици БЕЛ</td></tr>
-  <tr><td>schools.*.matStudents</td><td class="type">array</td><td>Брой ученици МАТ</td></tr>
+<tr><td>schools.*.belStudents</td><td class="type">array</td><td>Брой ученици БЕЛ</td></tr>
+<tr><td>schools.*.matStudents</td><td class="type">array</td><td>Брой ученициМАТ</td></tr>
 </table>
       </div>
     </div>
@@ -404,8 +419,8 @@
   <tr><td>schools.*.financing</td><td class="type">string</td><td>Вид според финансирането в регистъра на МОН: state (държавно), municipal (общинско), private (частно), religious (духовно)</td></tr>
   <tr><td>schools.*.belScore</td><td class="type">array</td><td>Резултати БЕЛ (0-100, null = няма данни)</td></tr>
           <tr><td>schools.*.matScore</td><td class="type">array</td><td>Резултати МАТ (0-100, null = няма данни)</td></tr>
-  <tr><td>schools.*.belStudents</td><td class="type">array</td><td>Брой ученици БЕЛ</td></tr>
-  <tr><td>schools.*.matStudents</td><td class="type">array</td><td>Брой ученици МАТ</td></tr>
+<tr><td>schools.*.belStudents</td><td class="type">array</td><td>Брой ученици БЕЛ</td></tr>
+<tr><td>schools.*.matStudents</td><td class="type">array</td><td>Брой ученициМАТ</td></tr>
 </table>
       </div>
     </div>
@@ -432,8 +447,8 @@
   <tr><td>schools.*.financing</td><td class="type">string</td><td>Вид според финансирането в регистъра на МОН: state (държавно), municipal (общинско), private (частно), religious (духовно)</td></tr>
   <tr><td>schools.*.belScore</td><td class="type">array</td><td>Резултати БЕЛ (0-100, null = няма данни)</td></tr>
           <tr><td>schools.*.matScore</td><td class="type">array</td><td>Резултати МАТ (0-100, null = няма данни)</td></tr>
-  <tr><td>schools.*.belStudents</td><td class="type">array</td><td>Брой ученици БЕЛ</td></tr>
-  <tr><td>schools.*.matStudents</td><td class="type">array</td><td>Брой ученици МАТ</td></tr>
+<tr><td>schools.*.belStudents</td><td class="type">array</td><td>Брой ученици БЕЛ</td></tr>
+<tr><td>schools.*.matStudents</td><td class="type">array</td><td>Брой ученициМАТ</td></tr>
 </table>
       </div>
     </div>
@@ -459,10 +474,41 @@
   <tr><td>schools.*.isPrivate</td><td class="type">boolean</td><td>Частно училище</td></tr>
   <tr><td>schools.*.financing</td><td class="type">string</td><td>Вид според финансирането в регистъра на МОН: state (държавно), municipal (общинско), private (частно), religious (духовно)</td></tr>
   <tr><td>schools.*.belScore</td><td class="type">array</td><td>Резултати БЕЛ (2-6, null = няма данни)</td></tr>
-          <tr><td>schools.*.matScore</td><td class="type">array</td><td>Резултати МАТ (2-6, null = няма данни)</td></tr>
-  <tr><td>schools.*.belStudents</td><td class="type">array</td><td>Брой ученици БЕЛ</td></tr>
-  <tr><td>schools.*.matStudents</td><td class="type">array</td><td>Брой ученици МАТ</td></tr>
+          <tr><td>schools.*.matScore</td><td class="type">array</td><td>Среден успех от втория изпит по всички предмети (2-6, null = няма данни)</td></tr>
+<tr><td>schools.*.belStudents</td><td class="type">array</td><td>Брой ученици БЕЛ</td></tr>
+<tr><td>schools.*.matStudents</td><td class="type">array</td><td>Брой ученицина втория изпит</td></tr>
 </table>
+      </div>
+    </div>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="endpoint-arrow">&#9654;</span>
+        <span class="method">GET</span>
+        <a class="path" href="12/subjects.json" onclick="event.stopPropagation()">/12/subjects.json</a>
+        <span class="endpoint-desc">ДЗИ 12 клас - резултати по предмети</span>
+      </div>
+      <div class="endpoint-body">
+<p class="text-sm">Всички изпити от ДЗИ поотделно, за всяко училище. Същите данни за едно училище са в <code>grades.12.subjects</code> на <code>/schools/{code}.json</code>.</p>
+<p class="section-label">Отговор</p>
+<table class="schema-table">
+  <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
+  <tr><td>grade</td><td class="type">number</td><td>Клас (12)</td></tr>
+  <tr><td>yearsRange</td><td class="type">array</td><td>Масив с години с данни</td></tr>
+  <tr><td>subjects</td><td class="type">object</td><td>Изпитите (ключ = изпит, напр. <code>matematika</code>, <code>angliyski-b2</code>)</td></tr>
+  <tr><td>subjects.*.name</td><td class="type">string</td><td>Предмет; при ДИППК - означението на МОН за вида на изпита</td></tr>
+  <tr><td>subjects.*.subject</td><td class="type">string</td><td>Ключ на предмета, същият като в <code>/tests.json</code>, или <code>dippk</code></td></tr>
+  <tr><td>subjects.*.level</td><td class="type">string|null</td><td>Ниво при чуждите езици: B1, B1.1, B2 (от 2022 г.)</td></tr>
+  <tr><td>subjects.*.years</td><td class="type">array</td><td>Годините, в които има резултати</td></tr>
+  <tr><td>cities.*.schools</td><td class="type">object</td><td>Училища (ключ = код): fullName, shortName, isPrivate, financing, subjects</td></tr>
+  <tr><td>schools.*.subjects.*.score</td><td class="type">array</td><td>Среден успех по години (2-6, null = няма резултат)</td></tr>
+  <tr><td>schools.*.subjects.*.students</td><td class="type">array</td><td>Брой ученици с резултат по години - при 1-2 ученици средният успех не говори за училището</td></tr>
+</table>
+<p class="section-label">Особености</p>
+<ul class="text-sm">
+  <li>От 2022 г. чуждите езици са по нива. Резултатите до 2021 г. са под ключа на езика (<code>angliyski</code>), а след това - под ключ с нивото (<code>angliyski-b1-1</code>).</li>
+  <li>От 2022 г. във файловете на МОН изпитите по избор са означени с "ПП", а преди това са без такова означение - сравнявайте двата периода внимателно.</li>
+  <li>ДИППК са държавните изпити за професионална квалификация - във файловете на МОН са от 2022 г. Видовете им са с означенията на МОН, а тези за 2022 г. са други и затова имат отделни ключове.</li>
+</ul>
       </div>
     </div>
       <h2>По град</h2>
@@ -689,6 +735,37 @@
   <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
   <tr><td>years</td><td class="type">array</td><td>Всички години с данни</td></tr>
   <tr><td>cities[]</td><td class="type">array</td><td>Документите на градовете (същите като /balove/{city}.json)</td></tr>
+</table>
+      </div>
+    </div>
+    </div>
+    <div class="grade-endpoints">
+      <h2>Тестове</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="endpoint-arrow">&#9654;</span>
+        <span class="method">GET</span>
+        <a class="path" href="tests.json" onclick="event.stopPropagation()">/tests.json</a>
+        <span class="endpoint-desc">Тестовете от НВО и ДЗИ - връзки към файловете</span>
+      </div>
+      <div class="endpoint-body">
+<p class="text-sm">Списъкът от страницата <a href="../../testove/">Тестове</a>. Самите файлове са на сайта на МОН, а няколко аудио записа - в SoundCloud.</p>
+<p class="section-label">Отговор</p>
+<table class="schema-table">
+  <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
+  <tr><td>subjects</td><td class="type">object</td><td>Предметите: ключ → име</td></tr>
+  <tr><td>tests[]</td><td class="type">array</td><td>По един запис за всеки файл</td></tr>
+  <tr><td>tests[].grade</td><td class="type">number</td><td>Клас (4, 7, 10, 12)</td></tr>
+  <tr><td>tests[].year</td><td class="type">number</td><td>Година на изпита (2026 = учебната 2025/2026 г.)</td></tr>
+  <tr><td>tests[].session</td><td class="type">string|null</td><td>Сесия на ДЗИ: may (май - юни), august (август - септември)</td></tr>
+  <tr><td>tests[].kind</td><td class="type">string</td><td>exam (изпит), answers (отговори в отделен файл), audio (аудио), resources (ресурси), model (модел), sample (примерен), trial (пробен), reference (справка)</td></tr>
+  <tr><td>tests[].subject</td><td class="type">string</td><td>Ключ на предмета (вижте <code>subjects</code>)</td></tr>
+  <tr><td>tests[].level</td><td class="type">string|null</td><td>Ниво при чуждите езици, напр. B1.1</td></tr>
+  <tr><td>tests[].form</td><td class="type">string|null</td><td>Уточнение за изпита: по желание, ООП, ПП, по модули</td></tr>
+  <tr><td>tests[].variant</td><td class="type">string|null</td><td>Различава два файла за едно и също, напр. "23 май"</td></tr>
+  <tr><td>tests[].hasAnswers</td><td class="type">boolean|null</td><td>Има ли верни отговори във файла (само за exam)</td></tr>
+  <tr><td>tests[].bytes</td><td class="type">number|null</td><td>Размер на файла</td></tr>
+  <tr><td>tests[].url</td><td class="type">string</td><td>Адрес на файла</td></tr>
 </table>
       </div>
     </div>

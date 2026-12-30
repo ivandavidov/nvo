@@ -87,6 +87,7 @@ public class SchoolsGenerator {
 
         Path schoolsDir = Path.of(OUTPUT_BASE, "schools");
         cleanDirectory(schoolsDir);
+        DziSubjectsGenerator dziSubjects = DziSubjectsGenerator.read();
 
         JsonObject bulkSchools = new JsonObject();
         JsonArray indexArr = new JsonArray();
@@ -125,8 +126,13 @@ public class SchoolsGenerator {
                     continue;
                 }
                 gradeListArr.add(Integer.parseInt(grade));
-                gradesJson.add(grade, buildGradeObject(rs, allByGrade.get(grade),
-                        citySchoolsByGrade.get(grade), cityBySlug, nationalByYearByGrade.get(grade)));
+                JsonObject gradeJson = buildGradeObject(rs, allByGrade.get(grade),
+                        citySchoolsByGrade.get(grade), cityBySlug, nationalByYearByGrade.get(grade));
+                if (grade.equals(DziSubjectsGenerator.GRADE) && !rs.citySlugs().isEmpty()) {
+                    String city = cityBySlug.get(rs.citySlugs().get(0)).fullName();
+                    gradeJson.add("subjects", dziSubjects.subjects(city, code));
+                }
+                gradesJson.add(grade, gradeJson);
                 maxGradeYears = Math.max(maxGradeYears, rs.sd().belScore.length);
             }
 

@@ -69,3 +69,5 @@
 - [Данни за 7 клас](https://ivandavidov.github.io/nvo/api/v1/7/data.json): Пълни данни за НВО 7 клас
 - [Данни за 10 клас](https://ivandavidov.github.io/nvo/api/v1/10/data.json): Пълни данни за НВО 10 клас
 - [Данни за 12 клас](https://ivandavidov.github.io/nvo/api/v1/12/data.json): Пълни данни за ДЗИ 12 клас
+- [ДЗИ по предмети](https://ivandavidov.github.io/nvo/api/v1/12/subjects.json): Среден успех и брой ученици по всеки предмет за всяко училище (от 2018 г.)
+- [Списък с тестовете](https://ivandavidov.github.io/nvo/api/v1/tests.json): Тестовете от НВО и ДЗИ - клас, година, предмет, ниво и връзка към файла

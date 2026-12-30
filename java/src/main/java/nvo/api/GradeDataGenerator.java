@@ -108,6 +108,11 @@ public class GradeDataGenerator {
 
         System.out.println("Generated: " + outputFile);
 
+        // ДЗИ по предмети: 12/subjects.json
+        if (grade.equals(DziSubjectsGenerator.GRADE)) {
+            DziSubjectsGenerator.read().generate(gson);
+        }
+
         // Generate rankings
         rankingsGenerator.generate(grade, citySchools, gson);
 
